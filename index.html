@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>I.V Mine – Integrated Crypto Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.1.1"></script>
+
+
+    <style>
+:root{
+  --bg:#020617;
+  --card:#0f172a;
+  --border:#1f2937;
+  --primary:#3b82f6;
+  --success:#22c55e;
+  --danger:#ef4444;
+  --gold:#facc15;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui}
+body{background:radial-gradient(circle at top,#0f172a,#020617);color:var(--text);min-height:100vh;}
+header{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+header h2{display:flex;gap:10px;align-items:center}
+header small{color:var(--success)}
+main{max-width:1200px;margin:auto;padding:16px;padding-bottom:120px;}
+.view{display:none}
+.view.active{display:block}
+.card{background:linear-gradient(180deg,#111827,#0f172a);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 6px 16px rgba(0,0,0,.45);}
+h2,h3{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.stat{background:#020617;padding:12px;border-radius:12px;text-align:center;}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;margin-top:4px;font-size:18px}
+/* Buttons */
+button{width:100%;padding:12px;margin-top:8px;border-radius:12px;border:none;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--primary),#2563eb);color:#fff;transition:.2s;}
+button:hover{transform:translateY(-2px)}
+button.vip{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#111}
+button.secondary{background:#020617;border:1px solid var(--border);}
+/* Progress bar */
+.progress{height:16px;background:#020617;border-radius:10px;overflow:hidden;margin-top:8px;}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);}
+/* NAV */
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(2,6,23,.95);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:12px;}
+nav button{background:none;border:none;color:var(--muted);}
+nav button.active{color:var(--primary);}
+/* Notifications */
+#notifications{position:fixed;top:20px;right:20px;z-index:999;}
+.toast{background:#111827;padding:12px 18px;border-radius:10px;margin-bottom:10px;animation:fade 4s forwards;}
+@keyframes fade{0%{opacity:0;transform:translateY(-20px)}10%{opacity:1}90%{opacity:1}100%{opacity:0}}
+/* Trading */
+.trade-row{display:flex;gap:8px;margin-top:8px;}
+.trade-row input{flex:1;padding:12px;border-radius:10px;background:#020617;border:1px solid var(--border);color:var(--text);}
+canvas{background:#020617;border-radius:10px;margin-top:12px;}
+
+/* PROFESSIONAL TRADING DASH */
+.trading-container{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px;}
+.order-section,.history-section{display:flex;flex-direction:column;gap:12px;}
+.order-section .card,.history-section .card{padding:12px;background:#111827;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,.3);}
+.order-section h3,.history-section h3{margin-bottom:8px}
+.order-book{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.order-book div{background:#020617;padding:8px;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;}
+.open-orders ul, .trade-history ul{list-style:none;padding-left:0;max-height:150px;overflow-y:auto;}
+.open-orders li, .trade-history li{padding:6px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.trade-buttons{display:flex;gap:8px;margin-top:6px;}
+.trade-buttons button{flex:1;}
+.small-info{margin-top:6px;font-size:13px;color:var(--muted);}
+.small-info strong{color:var(--text);}
+/* EARN DASHBOARD */
+.earn-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px;}
+.earn-plan{background:#111827;border-radius:12px;padding:12px;border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:.3s;}
+.earn-plan:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.5);}
+.earn-plan h4{display:flex;align-items:center;gap:8px;font-size:16px;}
+.earn-plan ul{list-style:none;padding-left:0;font-size:13px;color:var(--muted);}
+.earn-plan button{margin-top:6px;}
+.earn-icon{font-size:18px;color:var(--gold);}
+#boosts{display:flex;gap:8px;margin-top:6px;}
+.boost{background:#2563eb;padding:4px 8px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:4px;color:#fff;}
+
+.trade-row select{
+    padding:8px; border-radius:8px; border:1px solid var(--border); background:#020617; color:var(--text);
+}
+.trade-row label{font-size:13px;color:var(--muted);}
+
+</style>
+    <style>
+.progress {
+    position: relative;
+    background: #ddd;
+    height: 30px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+#mineBar {
+    background: linear-gradient(90deg, #22c55e 0%, #86efac 100%);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.zeros {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 3px #000;
+    pointer-events: none;
+    font-size: 16px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <h2><i class="fas fa-microchip"></i> I.V Mine</h2>
+    <small><i class="fas fa-circle"></i> Live</small>
+</header>
+
+<main>
+    <!-- NFT DASHBOARD -->
+    <section id="nft" class="view card">
+        <h2><i class="fas fa-cubes"></i> NFT Dashboard</h2>
+
+        <!-- NFT STATS -->
+        <div class="stats">
+            <div class="stat"><span>Total NFTs</span><strong id="nftCount">0</strong></div>
+            <div class="stat"><span>Listed</span><strong id="listedCount">0</strong></div>
+            <div class="stat"><span>In Auction</span><strong id="auctionCount">0</strong></div>
+        </div>
+
+        <!-- NFT MINING -->
+        <div class="card">
+            <h3><i class="fas fa-hammer"></i> NFT Mining (Mint)</h3>
+            <small class="small-info">Generate NFTs via mining power</small>
+            <div class="progress">
+                <div class="bar" id="nftMineBar"></div>
+            </div>
+            <button onclick="startNFTMining()">Start Mining NFT</button>
+        </div>
+
+        <!-- NFT ACTIONS -->
+        <div class="trading-container">
+
+            <!-- CREATE / SELL -->
+            <div class="order-section">
+                <div class="card">
+                    <h3><i class="fas fa-tag"></i> Sell NFT</h3>
+                    <div class="trade-row">
+                        <input id="sellNFTName" placeholder="NFT Name">
+                        <input id="sellNFTPrice" type="number" placeholder="Price ($)">
+                    </div>
+                    <button onclick="sellNFT()">List For Sale</button>
+                </div>
+
+
+                <div class="card">
+                    <h3><i class="fas fa-gavel"></i> Auction NFT</h3>
+                    <div class="trade-row">
+                        <input id="auctionNFTName" placeholder="NFT Name">
+                        <input id="auctionPrice" type="number" placeholder="Start Price">
+                    </div>
+                    <button class="vip" onclick="auctionNFT()">Start Auction</button>
+                </div>
+            </div>
+
+            <!-- MARKET -->
+            <div class="history-section">
+                <div class="card">
+                    <h3><i class="fas fa-store"></i> Marketplace</h3>
+                    <ul id="marketList"></ul>
+                </div>
+
+
+
+        </div>
+        <section id="admin" class="view card">
+            <h2><i class="fas fa-user-shield"></i> Admin Panel</h2>
+            <ul id="adminNFTs"></ul>
+        </section>
+
+        <div class="card">
+            <h3><i class="fas fa-coins"></i> NFT Staking</h3>
+            <div class="trade-row">
+                <input id="stakeNFTName" placeholder="NFT Name">
+            </div>
+            <button onclick="stakeNFT()">Stake NFT</button>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-image"></i> Create NFT</h3>
+            <input type="file" id="nftImage">
+            <div class="trade-row">
+                <input id="nftTitle" placeholder="NFT Name">
+                <input id="nftDesc" placeholder="Description">
+            </div>
+            <button onclick="createNFT()">Mint NFT</button>
+        </div>
+
+
+        <button class="secondary" onclick="connectWallet()">Connect Wallet</button>
+        <small id="walletAddr" class="small-info"></small>
+
+
+
+    </section>
+
+    <!-- MINING DASHBOARD -->
+    <section id="mining" class="view active card">
+        <h2><i class="fas fa-hammer"></i> Mining</h2>
+
+        <div class="stats">
+            <div class="stat"><span>Hashrate</span><strong id="hashrate">10 H/s</strong></div>
+            <div class="stat"><span>XP</span><strong id="xp">0</strong></div>
+            <div class="stat"><span>Mined</span><strong id="mined">$0.0000000</strong></div>
+        </div>
+        <div class="trade-row">
+            <label>Mine:</label>
+            <select id="mineCoin" onchange="changeMiningCoin()">
+                <option value="BTC">Bitcoin (BTC)</option>
+                <option value="ETH">Ethereum (ETH)</option>
+                <option value="DOGE">Dogecoin (DOGE)</option>
+                <option value="BNB">Binance Coin (BNB)</option>
+                <option value="LTC">Litecoin (LTC)</option>
+            </select>
+        </div>
+
+
+        <div id="boosts"></div>
+
+        <button onclick="toggleMining()">Start Mining</button>
+
+        <!-- Mining visual -->
+        <div class="progress">
+            <div id="mineBar" class="bar"></div>
+            <div id="miningZeros" class="zeros">0.0000000</div>
+        </div>
+
+        <button onclick="transferToWallet()">Send to Wallet</button>
+    </section>
+
+
+    <!-- WALLET -->
+    <section id="wallet" class="view card">
+        <h2><i class="fas fa-wallet"></i> Wallet</h2>
+        <div class="stats">
+            <div class="stat"><span>Balance</span><strong id="walletBal">$0</strong></div>
+            <div class="stat"><span>Subscriptions</span><strong id="subCount">0</strong></div>
+            <div class="stat"><span>Pools</span><strong id="poolCount">0</strong></div>
+        </div>
+        <input id="walletAmount" type="number" placeholder="Amount to transfer" style="margin-top:6px;padding:10px;border-radius:10px;width:100%;border:1px solid var(--border);background:#020617;color:var(--text)">
+        <button onclick="transferToBank()">Send to Bank</button>
+        <button onclick="transferToTrading()">Send to Trading</button>
+    </section>
+
+    <!-- BANK -->
+    <section id="bank" class="view card">
+        <h2><i class="fas fa-university"></i> Bank</h2>
+        <div class="stats">
+            <div class="stat"><span>Balance</span><strong id="bankBal">$0</strong></div>
+            <div class="stat"><span>Total Earned</span><strong id="totalEarned">$0</strong></div>
+            <div class="stat"><span>Passive</span><strong id="passive">$0</strong></div>
+        </div>
+        <input id="bankAmount" type="number" placeholder="Amount to send" style="margin-top:6px;padding:10px;border-radius:10px;width:100%;border:1px solid var(--border);background:#020617;color:var(--text)">
+        <button onclick="collectPassive()">Collect Passive Income</button>
+        <button onclick="bankToWallet()">Send to Wallet</button>
+        <h3>Account Details</h3>
+        <input id="bankAddress" placeholder="Enter crypto address or card" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;background:#020617;border:1px solid var(--border);color:var(--text)">
+        <button onclick="withdrawBank()">Withdraw</button>
+        <button onclick="depositBank()">Deposit</button>
+    </section>
+
+    <!-- EARN -->
+    <section id="earn" class="view card">
+        <h2><i class="fas fa-bolt"></i> Earn & Upgrade</h2>
+
+        <div class="earn-card">
+            <div class="earn-plan">
+                <h4>⛏️ Mining Basic – $100</h4>
+                <ul>
+                    <li>+50% Mining Hashrate</li>
+                    <li>Faster block confirmation</li>
+                    <li>Earn XP 1.2× faster</li>
+                    <li>7 Days mining access</li>
+                    <li>Standard mining priority</li>
+                </ul>
+                <button onclick="buyMiningPlan('basic')">Activate</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>⛏️ Mining Pro – $250</h4>
+                <ul>
+                    <li>+150% Mining Hashrate</li>
+                    <li>Higher mining reward frequency</li>
+                    <li>Earn XP 1.5× faster</li>
+                    <li>Reduced mining cooldowns</li>
+                    <li>14 Days mining access</li>
+                </ul>
+                <button onclick="buyMiningPlan('pro')">Activate</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>⛏️ Mining Ultra – $400</h4>
+                <ul>
+                    <li>+300% Mining Hashrate</li>
+                    <li>Maximum mining efficiency</li>
+                    <li>Earn XP 2× faster</li>
+                    <li>Top priority in mining pool</li>
+                    <li>30 Days mining access</li>
+                    <li>Exclusive Ultra mining boosts</li>
+                </ul>
+                <button onclick="buyMiningPlan('ultra')">Activate</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>🧪 Mining Trial</h4>
+                <ul>
+                    <li>Temporary mining access</li>
+                    <li>+20% Hashrate boost</li>
+                    <li>Valid for 10 minutes</li>
+                    <li>One-time use only</li>
+                </ul>
+                <button onclick="startMiningTrial()">Try Mining</button>
+            </div>
+
+
+            <!-- Plans and Pools same as before -->
+            <div class="earn-plan">
+                <h4><i class="fas fa-user-shield earn-icon"></i> Basic Plan - $80</h4>
+                <ul>
+                    <li>Mining Speed: +6 H/s</li>
+                    <li>1 Mining Rig</li>
+                    <li>1 GPU</li>
+                    <li>2GB RAM</li>
+                    <li>Access to Silver Pool</li>
+                    <li>5% Bonus XP</li>
+                </ul>
+                <button onclick="buySub('Basic',10)">Purchase</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4><i class="fas fa-user-cog earn-icon"></i> Pro Plan - $150</h4>
+                <ul>
+                    <li>Mining Speed: +15 H/s</li>
+                    <li>2 Mining Rigs</li>
+                    <li>2 GPUs</li>
+                    <li>8GB RAM</li>
+                    <li>Access to Gold Pool</li>
+                    <li>10% Bonus XP</li>
+                </ul>
+                <button onclick="buySub('Pro',50)">Purchase</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4><i class="fas fa-gem earn-icon"></i> VIP Plan - $250</h4>
+                <ul>
+                    <li>Mining Speed: +30 H/s</li>
+                    <li>3 Mining Rigs</li>
+                    <li>4 GPUs</li>
+                    <li>16GB RAM</li>
+                    <li>Access to Platinum Pool</li>
+                    <li>20% Bonus XP</li>
+                </ul>
+                <button class="vip" onclick="buySub('VIP',100)">Purchase</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4><i class="fas fa-rocket earn-icon"></i> Ultra Plan - $500</h4>
+                <ul>
+                    <li>Mining Speed: +50 H/s</li>
+                    <li>5 Mining Rigs</li>
+                    <li>8 GPUs</li>
+                    <li>32GB RAM</li>
+                    <li>Access to Diamond Pool</li>
+                    <li>50% Bonus XP</li>
+                </ul>
+                <button class="vip" onclick="buySub('Ultra',250)">Purchase</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4><i class="fas fa-water earn-icon"></i> Silver Pool - $100</h4>
+                <ul>
+                    <li>Earn passive 1% of pool daily</li>
+                    <li>Compatible with all plans</li>
+                    <li>Boost mining speed by 5 H/s</li>
+                    <li>5% bonus XP</li>
+                    <li>Stake for 7 days</li>
+                    <li>Access to basic rewards</li>
+                </ul>
+                <button onclick="buyPool('Silver',100)">Join</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4><i class="fas fa-gold earn-icon"></i> Gold Pool - $500</h4>
+                <ul>
+                    <li>Earn passive 2% of pool daily</li>
+                    <li>Boost mining speed by 15 H/s</li>
+                    <li>10% bonus XP</li>
+                    <li>Stake for 7 days</li>
+                    <li>Exclusive VIP events</li>
+                    <li>Higher mining priority</li>
+                </ul>
+                <button onclick="buyPool('Gold',500)">Join</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>🤖 AI Trading Basic – $200</h4>
+                <p>
+                    ✔ AI-assisted trading signals<br>
+                    ✔ Manual trade confirmation<br>
+                    ✔ Risk-controlled entries<br>
+                    ✔ 7-day access
+                </p>
+                <button onclick="buyAIPlan('basic')">Activate</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>🤖 AI Trading Pro – $350</h4>
+                <p>
+                    ✔ Semi-automated AI trading<br>
+                    ✔ Faster market reactions<br>
+                    ✔ Smart stop-loss & take-profit logic<br>
+                    ✔ Performance tracking<br>
+                    ✔ 14-day access
+                </p>
+                <button onclick="buyAIPlan('pro')">Activate</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>🤖 AI Trading Gold – $500</h4>
+                <p>
+                    ✔ Fully automated AI trading<br>
+                    ✔ Advanced trend & momentum analysis<br>
+                    ✔ Dynamic stop-loss & profit targets<br>
+                    ✔ Priority AI execution logic<br>
+                    ✔ Full performance dashboard<br>
+                    ✔ 30-day access
+                </p>
+                <button onclick="buyAIPlan('gold')">Activate</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>🧪 AI Trial</h4>
+                <p>
+                    ✔ AI market signals only<br>
+                    ✔ No real trades executed<br>
+                    ✔ Learn how AI reacts to price movements<br>
+                    ✔ Limited-time trial access
+                </p>
+                <button onclick="startAITrial()">Try AI</button>
+            </div>
+
+            <div class="earn-plan">
+                <h4>📊 AI Performance Dashboard</h4>
+                <p>
+                    ✔ View total AI trades<br>
+                    ✔ Win / loss ratio<br>
+                    ✔ Profit & loss summary<br>
+                    ✔ Subscription expiry details
+                </p>
+                <button onclick="renderAIDashboard()">View</button>
+            </div>
+    </section>
+
+
+
+
+    <!-- TRADING -->
+    <section id="trading" class="view card">
+        <h2><i class="fas fa-chart-line"></i> Exchange</h2>
+        <div class="stats">
+            <div class="stat">Pair<br><strong>BTC/USDT</strong></div>
+            <div class="stat">Price<br><strong id="lastPrice">$0</strong></div>
+            <div class="stat">Trading Balance<br><strong id="tradeBal">$0</strong></div>
+            <!--<div class="stat">Wallet<br><strong id="walletBal">$0</strong></div>-->
+        </div>
+        <div id="chat" style="overflow-y:auto; height:100%;">
+        <canvas id="chart" height="90"></canvas>
+
+        <!-- Trading Pair Selector -->
+        <div class="trade-row">
+            <label for="pairSelect" style="margin-right:6px">Pair:</label>
+            <select id="pairSelect" onchange="changePair()">
+                <option value="BTC/USDT">BTC/USDT</option>
+                <option value="ETH/USDT">ETH/USDT</option>
+                <option value="BNB/USDT">BNB/USDT</option>
+                <option value="DOGE/USDT">DOGE/USDT</option>
+            </select>
+
+            <label for="timeFrame" style="margin-left:12px; margin-right:6px">Timeframe:</label>
+            <select id="timeFrame" onchange="changeTimeFrame()">
+                <option value="10">10s</option>
+                <option value="20">20s</option>
+                <option value="30">30s</option>
+                <option value="40">40s</option>
+                <option value="50">50s</option>
+                <option value="60">60s</option>
+                <option value="70">70s</option>
+                <option value="80">80s</option>
+                <option value="90">90s</option>
+                <option value="100">1m</option>
+                <option value="200">2m</option>
+                <option value="300">3m</option>
+                <option value="400">4m</option>
+                <option value="500">5m</option>
+                <option value="600">6m</option>
+                <option value="700">7m</option>
+                <option value="800">8m</option>
+                <option value="900">9m</option>
+                <option value="1000">1h</option>
+            </select>
+
+            <label>Chart:</label>
+            <select id="chartType" onchange="changeChartType()">
+                <option value="line">Line</option>
+                <option value="candlestick">Candlestick</option>
+                <option value="area">Area</option>
+                <option value="lineMA">Line MA</option>
+                <option value="volume">Volume</option>
+                <option value="scatter">Scatter</option>
+                <option value="pnlOverlay">PNL Overlay</option>
+            </select>
+
+            <label>Indicators:</label>
+            <select id="indicator" onchange="changeIndicator()">
+                <option value="none">None</option>
+                <option value="entry">Entry Price</option>
+            </select>
+
+            <select id="indicatorSelect" onchange="toggleIndicator(this.value)"
+                    style="padding:8px;border-radius:6px;background:#111;color:#22c55e;border:1px solid #22c55e;">
+                <option value="">➕ Add Indicator</option>
+                <option value="rsi">RSI</option>
+                <option value="ema">EMA</option>
+                <option value="vwap">VWAP</option>
+                <option value="trend">Trend Strength</option>
+                <option value="volatility">Volatility Bands</option>
+            </select>
+
+            <select onchange="this.value && window[this.value]()"
+                    style="padding:8px;border-radius:6px;background:#111;color:#22c55e;border:1px solid #22c55e;">
+                <option value="">🧠 AI Tools</option>
+                <option value="aiLiquidityZones">Liquidity Zones</option>
+                <option value="aiOrderFlow">Order Flow</option>
+                <option value="aiSmartMoney">Smart Money</option>
+            </select>
+
+
+
+            <select id="aiMode" onchange="setAIMode(this.value)"
+                    style="padding:8px;border-radius:6px;background:#111;color:#22c55e;border:1px solid #22c55e;">
+                <option value="off">🔒 AI Locked (OFF)</option>
+                <option value="assist">🧠 Assist Mode</option>
+                <option value="auto">🤖 Auto Trade</option>
+                <option value="pro">🧬 Pro Neural Mode</option>
+            </select>
+
+        </div>
+
+
+
+        <div class="trade-row">
+            <input id="orderAmount" type="number" placeholder="Amount ($)">
+            <select id="leverage">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="5">5x</option>
+                <option value="10">10x</option>
+            </select>
+        </div>
+
+            <div class="trade-row">
+                <input id="stopLoss" type="number" placeholder="Stop Loss (optional)">
+                <input id="takeProfit" type="number" placeholder="Take Profit (optional)">
+            </div>
+
+
+
+        <div class="trade-row">
+            <button style="background:#22c55e" onclick="placeOrder('buy')">BUY</button>
+            <button style="background:#ef4444" onclick="placeOrder('sell')">SELL</button>
+            <button style="background:#64748b" onclick="closeTrade()">CLOSE</button>
+            <button onclick="toggleAIBot()" style="padding:10px 14px;background:#111; color:#22c55e; border:1px solid #22c55e; border-radius:6px; cursor:pointer;">🤖 AI BOT: <span id="aiStatus">OFF</span>
+            </button>
+        </div>
+
+
+
+        <div class="card">
+            <h3>Position</h3>
+            <p>Entry: <strong id="entryPrice">-</strong></p>
+            <p>Current: <strong id="currentPrice">-</strong></p>
+            <p>PNL: <strong id="pnl" class="pnl">-</strong></p>
+        </div>
+
+        <div class="card">
+            <h3>Trade History</h3>
+            <ul id="tradeHistory"></ul>
+        </div>
+
+                <div class="card">
+                    <h3>Actions</h3>
+                    <button onclick="tradingToBank()">Send to Bank</button>
+                </div>
+    </section>
+
+    <!-- SETTINGS DASHBOARD -->
+    <section id="settings" class="view card">
+        <h2><i class="fas fa-cog"></i> Settings</h2>
+
+        <!-- AUTH -->
+        <div class="card">
+            <h3><i class="fas fa-user"></i> Account</h3>
+
+            <div id="authForms">
+                <div class="trade-row">
+                    <input id="email" placeholder="Email">
+                    <input id="password" type="password" placeholder="Password">
+                </div>
+
+                <div class="trade-row">
+                    <button onclick="login()">Sign In</button>
+                    <button class="secondary" onclick="toggleRegister()">Register</button>
+                </div>
+            </div>
+
+            <!-- REGISTER EXTRA -->
+            <div id="registerForm" style="display:none">
+                <div class="trade-row">
+                    <input id="fullName" placeholder="Full Name">
+                    <input id="username" placeholder="Username">
+                </div>
+
+                <div class="trade-row">
+                    <input id="phone" placeholder="Phone Number">
+                    <input id="country" placeholder="Country">
+                </div>
+
+                <div class="trade-row">
+                    <input id="wallet" placeholder="Wallet Address">
+                </div>
+
+                <button class="vip" onclick="register()">Create Account</button>
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="card">
+            <h3><i class="fas fa-id-card"></i> Profile</h3>
+            <div class="trade-row">
+                <input id="profileName" placeholder="Full Name">
+                <input id="profileUsername" placeholder="Username">
+            </div>
+            <div class="trade-row">
+                <input id="profilePhone" placeholder="Phone">
+                <input id="profileCountry" placeholder="Country">
+            </div>
+            <button onclick="updateProfile()">Save Profile</button>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="card">
+            <h3><i class="fas fa-shield-alt"></i> Security</h3>
+            <div class="trade-row">
+                <input id="oldPass" type="password" placeholder="Old Password">
+                <input id="newPass" type="password" placeholder="New Password">
+            </div>
+            <button class="secondary" onclick="changePassword()">Change Password</button>
+        </div>
+
+        <!-- PREFERENCES -->
+        <div class="card">
+            <h3><i class="fas fa-sliders-h"></i> Preferences</h3>
+            <div class="trade-row">
+                <label><input type="checkbox" id="emailAlerts"> Email Alerts</label>
+                <label><input type="checkbox" id="tradeAlerts"> Trade Alerts</label>
+            </div>
+            <button onclick="savePreferences()">Save Preferences</button>
+        </div>
+    </section>
+
+
+</main>
+
+<nav>
+    <button onclick="show('mining')" class="active">Mine</button>
+    <button onclick="show('wallet')">Wallet</button>
+    <button onclick="show('bank')">Bank</button>
+    <button onclick="show('earn')">Earn</button>
+    <button onclick="show('trading')">Trade</button>
+    <button onclick="show('nft',event)">NFT</button>
+    <button onclick="show('settings',event)">Settings</button>
+</nav>
+
+<div id="notifications"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function toast(msg){
+    const t=document.createElement('div');
+    t.className='toast';
+    t.textContent=msg;
+    $('notifications').appendChild(t);
+    setTimeout(()=>t.remove(),4000);
+}
+
+function show(id,event){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    $(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    if(event) event.currentTarget.classList.add('active');
+}
+
+// ================= STATE =================
+const state={
+    mining:false, mined:0, xp:0, wallet:0, bank:0, trading:0, subs:[], pools:[], passive:0, hashrate:0.001, boosts:[],
+    price:20000, candles:[], ohlc:[], chartType:'line', positions:[], tradeHistory:[]
+};
+
+// ================= UPDATE UI =================
+function update(){
+  mined.textContent='$'+state.mined.toFixed(2);
+  xp.textContent=state.xp;
+  walletBal.textContent='$'+state.wallet.toFixed(2);
+  bankBal.textContent='$'+state.bank.toFixed(2);
+  tradeBal.textContent='$'+state.trading.toFixed(2);
+  totalEarned.textContent='$'+(state.bank+state.wallet).toFixed(2);
+  subCount.textContent=state.subs.length;
+  poolCount.textContent=state.pools.length;
+  passive.textContent='$'+state.passive.toFixed(2);
+
+    // Multiple positions
+    if(state.positions.length>0){
+        const p = state.positions[0]; // show first for UI
+        $('entryPrice').textContent='$'+p.entry.toFixed(2);
+        $('currentPrice').textContent='$'+state.price.toFixed(2);
+    } else {
+        $('entryPrice').textContent='-';
+        $('currentPrice').textContent='-';
+    }
+
+    // Total PNL
+    updateLivePNL();
+
+    $('totalEarned').textContent='$'+(state.wallet+state.bank).toLocaleString();
+    $('subCount').textContent=state.subs.length;
+    $('poolCount').textContent=state.pools.length;
+    $('passive').textContent='$'+state.passive.toLocaleString();
+    $('hashrate').textContent=state.hashrate+' H/s';
+    $('boosts').innerHTML = state.boosts.map(b=>`<div class="boost"><i class="${b.icon}"></i>${b.name}</div>`).join('');
+}
+
+
+// ================= WALLET & BANK =================
+function transferToBank(){
+    let amt = Number($('walletAmount').value) || state.wallet;
+    if(amt<=0 || amt>state.wallet) return toast('Invalid amount');
+    state.wallet -= amt; state.bank += amt;
+    toast(`Sent $${amt.toFixed(2)} to Bank`);
+    update();
+}
+function transferToTrading(){
+    let amt = Number($('walletAmount').value) || state.wallet;
+    if(amt<=0 || amt>state.wallet) return toast('Invalid amount');
+    state.wallet -= amt; state.trading += amt;
+    toast(`Sent $${amt.toFixed(2)} to Trading`);
+    update();
+}
+function bankToWallet(){
+    let amt = Number($('bankAmount').value) || state.bank;
+    if(amt<=0 || amt>state.bank) return toast('Invalid amount');
+    state.bank -= amt; state.wallet += amt;
+    toast(`Sent $${amt.toFixed(2)} to Wallet`);
+    update();
+}
+function tradingToBank(){
+    let amt = Number($('walletAmount').value) || state.trading;
+    if(amt<=0 || amt>state.trading) return toast('Invalid amount');
+    state.trading -= amt; state.bank += amt;
+    toast(`Sent $${amt.toFixed(2)} to Bank`);
+    update();
+}
+function withdrawBank(){
+    let amt = Number(prompt('Amount to withdraw:'));
+    if(!amt || amt > state.bank) return toast('Invalid amount');
+    state.bank -= amt;
+    toast(`Withdrew $${amt} to ${$('bankAddress').value}`);
+    update();
+}
+function depositBank(){
+    let amt = Number(prompt('Amount to deposit:'));
+    if(!amt) return toast('Invalid amount');
+    state.bank += amt;
+    toast(`Deposited $${amt}`);
+    update();
+}
+function collectPassive(){state.wallet+=state.passive; toast(`Collected $${state.passive.toFixed(2)}`); state.passive=0; update();}
+
+// ================= SUBS & POOLS =================
+function buySub(plan,price){
+    if(state.wallet<price) return toast('Insufficient funds');
+    state.wallet -= price;
+    state.subs.push(plan);
+    let icon='fas fa-star';
+    switch(plan){
+        case 'Basic': state.hashrate+=0.005; icon='fas fa-user-shield'; break;
+        case 'Pro': state.hashrate+=0.010; icon='fas fa-user-cog'; break;
+        case 'VIP': state.hashrate+=0.030; icon='fas fa-gem'; break;
+        case 'Ultra': state.hashrate+=0.050; icon='fas fa-rocket'; break;
+    }
+    state.boosts.push({name:plan,icon});
+    toast(`${plan} Purchased! Hashrate: ${state.hashrate} H/s`);
+    update();
+}
+function buyPool(name,price){
+    if(state.wallet<price) return toast('Not enough funds');
+    state.wallet -= price;
+    state.pools.push({name,price});
+    toast(`${name} pool joined`);
+    update();
+}
+
+// ================= PASSIVE INCOME =================
+setInterval(()=>{
+    let income=0;
+    state.subs.forEach(s=>income += s==='VIP'?5:s==='Pro'?2:1);
+    state.pools.forEach(p=>income += p.price*0.01);
+    state.wallet += income;
+    state.passive += income;
+    update();
+},15000);
+
+// ================= PLACE ORDER =================
+function placeOrder(type){
+    const amt = Number($('orderAmount').value);
+    if(!amt || amt<=0) return toast('Enter valid amount');
+    if(amt > state.trading) return toast('Insufficient trading balance');
+
+    const lev = Number($('leverage').value);
+    const stop = Number($('stopLoss').value) || null;
+    const take = Number($('takeProfit').value) || null;
+
+    state.trading -= amt;
+    state.positions.push({type, amount:amt, leverage:lev, entry:state.price, stop, take, pnl:0});
+
+    state.tradeHistory.unshift(`OPEN ${type.toUpperCase()} $${amt} @ ${state.price.toFixed(2)} x${lev}`);
+    toast('Trade opened');
+    update();
+    renderHistory();
+}
+
+// ================= CLOSE TRADE =================
+function closeTrade(auto=false){
+    if(state.positions.length===0) return;
+    const p = state.positions.shift();
+    const pnl = p.pnl;
+    state.trading += p.amount + pnl;
+
+    state.tradeHistory.unshift(`CLOSE ${p.type.toUpperCase()} @ ${state.price.toFixed(2)} | PNL $${pnl.toFixed(2)}`);
+    toast(auto?'Auto closed':'Trade closed');
+    update();
+    renderHistory();
+}
+
+// ================= TRADE HISTORY =================
+function renderHistory(){
+    $('tradeHistory').innerHTML = state.tradeHistory.slice(0,10)
+        .map(h=>{
+            let color = h.includes('PNL') ? (h.includes('PNL $-') ? '#ef4444':'#22c55e') : '#9ca3af';
+            return `<li style="color:${color}">${h}</li>`;
+        }).join('');
+}
+
+// ================= TIME FRAME & PAIR =================
+let updateInterval = 1000; // default 1 second
+let chartTimer;
+
+
+function changeTimeFrame(){
+    const tf = Number($('timeFrame').value);
+    updateInterval = tf*1000;
+    toast(`Timeframe changed to ${tf}s`);
+    if(chartTimer) clearInterval(chartTimer);
+    startChartLoop();
+}
+
+function changePair(){
+    currentPair = $('pairSelect').value;
+    $('lastPrice').textContent = '$0';
+    state.price = 0;
+    state.candles = [];
+    chart.data.datasets[0].data = [];
+    chart.data.datasets[2].data = [];
+    toast(`Pair switched to ${currentPair}`);
+}
+
+// ================= REAL-TIME LOOP =================
+function startChartLoop(){
+    if(chartTimer) clearInterval(chartTimer);
+    chartTimer = setInterval(()=>{
+        // Simulate price movement
+        let volatility = currentPair.includes('BTC') ? 50 : currentPair.includes('ETH') ? 5 : 1;
+        state.price += (Math.random()-0.5)*volatility;
+
+        generateCandle();
+
+        // Update chart datasets
+        if(state.chartType==='line'){
+            chart.data.labels = state.candles.map((_,i)=>i);
+            chart.data.datasets[0].data = state.candles;
+        } else {
+            chart.data.labels = state.ohlc.map((_,i)=>i);
+            chart.data.datasets[0].data = state.ohlc.map(c=>c.close);
+            chart.data.datasets[0].backgroundColor = state.ohlc.map(c=>c.close>=c.open?'#22c55e':'#ef4444');
+        }
+
+        // Auto close positions
+        state.positions.forEach(pos=>{
+            if(pos.stop && state.price<=pos.stop) closeTrade(true);
+            if(pos.take && state.price>=pos.take) closeTrade(true);
+        });
+
+        updateLivePNL();
+        chart.update();
+        update();
+    }, updateInterval);
+}
+
+// 🔹 Setup chart
+const ctx = document.getElementById('chart').getContext('2d');
+let chart;
+
+// 🔹 Build chart based on chartType
+function rebuildChart(){
+if(chart) chart.destroy();
+
+const labels = state.candles.map((_,i)=>i);
+let datasets=[], options={plugins:{legend:{display:true}}};
+
+switch(state.chartType){
+case 'line':
+datasets=[{label:'Price',data:state.candles,borderColor:'#22c55e',tension:0.3,pointRadius:0}];
+break;
+
+case 'candlestick':
+datasets=[{label:'Candle', data:state.ohlc.map(c=>c.close),
+backgroundColor: state.ohlc.map(c=>c.close>=c.open?'#22c55e':'#ef4444')}];
+options.scales={x:{display:false}};
+break;
+
+case 'area':
+datasets=[{label:'Area',data:state.candles,fill:true,backgroundColor:'rgba(34,197,94,0.2)',borderColor:'#22c55e',tension:0.3}];
+break;
+
+case 'lineMA':
+let ma = state.candles.map((v,i,a)=>{
+let slice = a.slice(Math.max(i-5,0),i+1);
+return slice.reduce((t,n)=>t+n,0)/slice.length;
+});
+datasets=[
+{label:'Price',data:state.candles,borderColor:'#22c55e',tension:0.3},
+{label:'MA(5)',data:ma,borderColor:'#facc15',borderDash:[5,5]}
+];
+break;
+
+case 'volume':
+let volume = state.candles.map(()=>Math.random()*100);
+datasets=[
+{label:'Price',data:state.candles,borderColor:'#22c55e',tension:0.3,type:'line'},
+{label:'Volume',data:volume,backgroundColor:'#3b82f6',type:'bar'}
+];
+break;
+
+case 'scatter':
+datasets=[{label:'Scatter',data:state.candles.map((v,i)=>({x:i,y:v})),backgroundColor:'#22c55e',showLine:false}];
+break;
+
+case 'pnlOverlay':
+let pnlLine = state.positions.length>0?state.candles.map(()=>state.positions[0].entry):state.candles.map(()=>0);
+datasets=[
+{label:'Price',data:state.candles,borderColor:'#22c55e',tension:0.3},
+{label:'PNL',data:pnlLine,borderColor:'#facc15',borderDash:[5,5]}
+];
+break;
+}
+
+chart = new Chart(ctx,{type:'line',data:{labels,datasets},options});
+}
+
+// 🔹 Fetch real price
+async function fetchLivePrice(){
+try {
+const res = await fetch("https://api.price2sheet.com/json/btc/usd");
+const data = await res.json();
+state.price = data.price || state.price;
+document.getElementById('livePrice').textContent = state.price.toFixed(2);
+} catch(e){
+console.warn("Live price fetch failed");
+}
+}
+
+// 🔹 Generate candlestick
+function generateCandle(){
+let open = state.price;
+let high = open + (Math.random()*20);
+let low = open - (Math.random()*20);
+let close = low + Math.random()*(high-low);
+state.ohlc.push({open,high,low,close});
+if(state.ohlc.length>50) state.ohlc.shift();
+state.candles.push(close);
+if(state.candles.length>50) state.candles.shift();
+}
+
+// 🔹 Chart refresh loop
+function startLoop(){
+setInterval(async ()=>{
+await fetchLivePrice(); // update real price every cycle
+generateCandle();
+rebuildChart();         // rebuild when type changes or new data
+chart.update();
+}, 1000);
+}
+
+// 🔹 Switch chart type
+document.getElementById('chartType').addEventListener('change', e=>{
+state.chartType = e.target.value;
+rebuildChart();
+});
+
+// ================= LIVE PNL =================
+function updateLivePNL(){
+if(state.positions.length===0){
+$('pnl').textContent='-';
+return;
+}
+let totalPNL = 0;
+state.positions.forEach(p=>{
+const diff = p.type==='buy'? state.price-p.entry : p.entry-state.price;
+p.pnl = diff/p.entry * p.amount * p.leverage;
+totalPNL += p.pnl;
+});
+$('pnl').textContent='$'+totalPNL.toFixed(2);
+$('pnl').style.color = totalPNL>=0 ? '#22c55e':'#ef4444';
+}
+
+
+// ================= INIT =================
+update();
+startChartLoop();
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+
+// ================= STATE =================
+const state = {
+    price: 20000,
+    candles: [],
+    ohlc: [],
+    positions: [],
+    chartType: 'line',
+};
+
+// ================= CHART =================
+const ctx = $('chart').getContext('2d');
+let chart;
+
+function rebuildChart() {
+    if(chart) chart.destroy();
+
+    const labels = state.candles.map((_, i) => i);
+    let datasets = [], options = {plugins:{legend:{display:true}}, responsive:true};
+
+    switch(state.chartType) {
+        case 'line':
+            datasets = [{label:'Price', data: state.candles, borderColor:'#22c55e', tension:0.3, pointRadius:0}];
+            break;
+
+        case 'candlestick':
+            datasets = [{
+                label:'Candlestick',
+                data: state.ohlc.map(c => c.close),
+                backgroundColor: state.ohlc.map(c => c.close>=c.open?'#22c55e':'#ef4444')
+            }];
+            options.scales = {x:{display:false}};
+            break;
+
+        case 'area':
+            datasets = [{label:'Price Area', data: state.candles, fill:true, backgroundColor:'rgba(34,197,94,0.2)', borderColor:'#22c55e', tension:0.3, pointRadius:0}];
+            break;
+
+        case 'lineMA':
+            let ma = state.candles.map((v,i,a)=>{
+                const w = a.slice(Math.max(i-5,0),i+1);
+                return w.reduce((s,b)=>s+b,0)/w.length;
+            });
+            datasets = [
+                {label:'Price', data: state.candles, borderColor:'#22c55e', tension:0.3, pointRadius:0},
+                {label:'MA(5)', data: ma, borderColor:'#facc15', borderDash:[5,5], pointRadius:0}
+            ];
+            break;
+
+        case 'volume':
+            let volume = state.candles.map(()=>Math.random()*100);
+            datasets = [
+                {label:'Price', data: state.candles, borderColor:'#22c55e', tension:0.3, pointRadius:0, type:'line'},
+                {label:'Volume', data: volume, backgroundColor:'#3b82f6', type:'bar'}
+            ];
+            break;
+
+        case 'scatter':
+            datasets = [{label:'Trades', data: state.candles.map((v,i)=>({x:i,y:v})), backgroundColor:'#22c55e', showLine:false}];
+            break;
+
+        case 'pnlOverlay':
+            let pnlLine = state.positions.length>0 ? state.candles.map(()=>state.positions[0].entry) : state.candles.map(()=>0);
+            datasets = [
+                {label:'Price', data: state.candles, borderColor:'#22c55e', tension:0.3, pointRadius:0},
+                {label:'PNL', data: pnlLine, borderColor:'#facc15', borderDash:[5,5], pointRadius:0}
+            ];
+            break;
+
+        default:
+            datasets = [{label:'Price', data: state.candles, borderColor:'#22c55e', tension:0.3, pointRadius:0}];
+    }
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {labels, datasets},
+        options
+    });
+}
+
+// ================= CHART ANNOTATIONS =================
+Chart.register(Chart.Annotation);
+
+function addTradeAnnotation(trade) {
+    if(!chart.options.plugins.annotation) chart.options.plugins.annotation = { annotations: {} };
+    const id = `trade-${Date.now()}`;
+    chart.options.plugins.annotation.annotations[id] = {
+        type: 'line',
+        scaleID: 'x',
+        value: trade.index,
+        borderColor: trade.type === 'buy' ? '#22c55e' : '#ef4444',
+        borderWidth: 2,
+        label: {
+            content: `${trade.type.toUpperCase()} $${trade.amount}`,
+            enabled: true,
+            position: 'start',
+            backgroundColor: trade.type === 'buy' ? '#22c55e' : '#ef4444',
+            color: '#fff'
+        }
+    };
+    trade.annotationId = id; // store id to remove later
+}
+
+function removeTradeAnnotation(trade) {
+    if(trade.annotationId && chart.options.plugins.annotation.annotations[trade.annotationId]) {
+        delete chart.options.plugins.annotation.annotations[trade.annotationId];
+    }
+}
+
+// ================= PLACE ORDER =================
+function placeOrder(type){
+    const amt = Number($('orderAmount').value);
+    if(!amt || amt<=0) return toast('Enter valid amount');
+    if(amt > state.trading) return toast('Insufficient trading balance');
+
+    const lev = Number($('leverage').value);
+    const stop = Number($('stopLoss').value) || null;
+    const take = Number($('takeProfit').value) || null;
+
+    state.trading -= amt;
+
+    // Store the index of chart at which trade is opened
+    const tradeIndex = state.candles.length-1;
+    const trade = {type, amount:amt, leverage:lev, entry:state.price, stop, take, pnl:0, index: tradeIndex};
+
+    state.positions.push(trade);
+    addTradeAnnotation(trade); // <-- add annotation to chart
+
+    state.tradeHistory.unshift(`OPEN ${type.toUpperCase()} $${amt} @ ${state.price.toFixed(2)} x${lev}`);
+    toast('Trade opened');
+    update();
+    renderHistory();
+    chart.update();
+}
+
+// ================= CLOSE TRADE =================
+function closeTrade(auto=false){
+    if(state.positions.length===0) return;
+    const p = state.positions.shift();
+    const pnl = p.pnl;
+    state.trading += p.amount + pnl;
+
+    removeTradeAnnotation(p); // <-- remove annotation from chart
+
+    state.tradeHistory.unshift(`CLOSE ${p.type.toUpperCase()} @ ${state.price.toFixed(2)} | PNL $${pnl.toFixed(2)}`);
+    toast(auto?'Auto closed':'Trade closed');
+    update();
+    renderHistory();
+    chart.update();
+}
+
+
+// ================= GENERATE DATA =================
+function generateCandle() {
+    let open = state.price;
+    let high = open + Math.random()*20;
+    let low  = open - Math.random()*20;
+    let close = low + Math.random()*(high-low);
+    state.price = close;
+    state.ohlc.push({open,high,low,close});
+    if(state.ohlc.length>50) state.ohlc.shift();
+    state.candles.push(close);
+    if(state.candles.length>50) state.candles.shift();
+}
+
+// ================= REAL-TIME LOOP =================
+function startChartLoop(){
+    setInterval(()=>{
+        // Simulate price movement
+        state.price += (Math.random()-0.5)*20;
+        generateCandle();
+
+        // Update chart datasets dynamically
+        chart.data.labels = state.candles.map((_,i)=>i);
+
+        switch(state.chartType){
+            case 'line':
+            case 'area':
+            case 'lineMA':
+            case 'pnlOverlay':
+                chart.data.datasets[0].data = state.candles;
+                if(state.chartType==='lineMA'){
+                    chart.data.datasets[1].data = state.candles.map((v,i,a)=>{
+                        const w = a.slice(Math.max(i-5,0),i+1);
+                        return w.reduce((s,b)=>s+b,0)/w.length;
+                    });
+                }
+                if(state.chartType==='pnlOverlay' && state.positions.length>0){
+                    chart.data.datasets[1].data = state.candles.map(()=>state.positions[0].entry);
+                }
+                break;
+
+            case 'candlestick':
+                chart.data.datasets[0].data = state.ohlc.map(c=>c.close);
+                chart.data.datasets[0].backgroundColor = state.ohlc.map(c=>c.close>=c.open?'#22c55e':'#ef4444');
+                break;
+
+            case 'volume':
+                chart.data.datasets[0].data = state.candles;
+                chart.data.datasets[1].data = state.candles.map(()=>Math.random()*100);
+                break;
+
+            case 'scatter':
+                chart.data.datasets[0].data = state.candles.map((v,i)=>({x:i,y:v}));
+                break;
+        }
+
+        chart.update();
+    }, 1000);
+}
+
+// ================= INIT =================
+rebuildChart();
+startChartLoop();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ================= STATE ================= */
+const state = {
+    mining:false, mined:0, xp:0,
+    wallet:0, bank:0, trading:0,
+    subs:[], pools:[], passive:0,
+    hashrate:10, boosts:[],
+
+    price:20000,
+    candles:[],
+    ohlc:[],
+    chartType:'line',
+
+    positions:[],
+    tradeHistory:[],
+
+    timeframe:1000,
+    pair:'BTC/USDT'
+};
+
+/* ================= UI ================= */
+function toast(msg){
+    const t=document.createElement('div');
+    t.className='toast';
+    t.textContent=msg;
+    $('notifications').appendChild(t);
+    setTimeout(()=>t.remove(),4000);
+}
+
+function update(){
+    $('mined').textContent='$'+state.mined.toFixed(2);
+    $('xp').textContent=state.xp;
+    $('walletBal').textContent='$'+state.wallet.toFixed(2);
+    $('bankBal').textContent='$'+state.bank.toFixed(2);
+    $('tradeBal').textContent='$'+state.trading.toFixed(2);
+    $('lastPrice').textContent='$'+state.price.toFixed(2);
+    $('hashrate').textContent=state.hashrate+' H/s';
+
+    if(state.positions.length){
+        const p = state.positions[0];
+        $('entryPrice').textContent='$'+p.entry.toFixed(2);
+        $('currentPrice').textContent='$'+state.price.toFixed(2);
+    } else {
+        $('entryPrice').textContent='-';
+        $('currentPrice').textContent='-';
+    }
+
+    updateLivePNL();
+    renderHistory();
+}
+
+
+
+/* ================= WALLET ================= */
+function transferToTrading(){
+    let amt=+$('walletAmount').value||state.wallet;
+    if(amt<=0||amt>state.wallet) return toast('Invalid amount');
+    state.wallet-=amt;
+    state.trading+=amt;
+    update();
+}
+
+/* ================= CHART ================= */
+const ctx = $('chart').getContext('2d');
+let chart;
+
+function rebuildChart(){
+    if(chart) chart.destroy();
+
+    const labels = state.candles.map((_,i)=>i);
+
+    const priceDataset = {
+        label:'Price',
+        data:state.candles,
+        borderColor:'#22c55e',
+        tension:0.3,
+        pointRadius:0
+    };
+
+    const tradeMarkers = {
+        label:'Trades',
+        type:'scatter',
+        data: state.positions.map(p=>({
+            x: labels.length-1,
+            y: p.entry
+        })),
+        pointStyle: state.positions.map(p=>p.type==='buy'?'triangle':'rectRot'),
+        backgroundColor: state.positions.map(p=>p.type==='buy'?'#22c55e':'#ef4444'),
+        pointRadius:8
+    };
+
+    chart = new Chart(ctx,{
+        type:'line',
+        data:{labels,datasets:[priceDataset,tradeMarkers]},
+        options:{
+            responsive:true,
+            plugins:{legend:{display:true}},
+            scales:{x:{display:false}}
+        }
+    });
+}
+
+/* ================= MARKET ================= */
+function generateCandle(){
+    let open=state.price;
+    let close=open+(Math.random()-0.5)*50;
+    state.price=close;
+
+    state.candles.push(close);
+    if(state.candles.length>50) state.candles.shift();
+}
+
+/* ================= TRADING ================= */
+function placeOrder(type){
+    const amt=+$('orderAmount').value;
+    if(!amt||amt>state.trading) return toast('Invalid amount');
+
+    const lev=+$('leverage').value;
+    const stop=+$('stopLoss').value||null;
+    const take=+$('takeProfit').value||null;
+
+    state.trading-=amt;
+
+    state.positions.push({
+        type, amount:amt, leverage:lev,
+        entry:state.price, stop, take, pnl:0
+    });
+
+    state.tradeHistory.unshift(`OPEN ${type.toUpperCase()} $${amt} @ ${state.price.toFixed(2)}`);
+    toast('Trade opened');
+
+    rebuildChart();
+    update();
+}
+
+function closeTrade(auto=false){
+    if(!state.positions.length) return;
+    const p=state.positions.shift();
+    const pnl=p.pnl;
+
+    state.trading+=p.amount+pnl;
+    state.tradeHistory.unshift(`CLOSE ${p.type.toUpperCase()} | PNL $${pnl.toFixed(2)}`);
+    toast(auto?'Auto closed':'Trade closed');
+
+    rebuildChart();
+    update();
+}
+
+function updateLivePNL(){
+    if(!state.positions.length){
+        $('pnl').textContent='-';
+        return;
+    }
+    let total=0;
+    state.positions.forEach(p=>{
+        const diff=p.type==='buy'?state.price-p.entry:p.entry-state.price;
+        p.pnl=diff/p.entry*p.amount*p.leverage;
+        total+=p.pnl;
+    });
+    $('pnl').textContent='$'+total.toFixed(2);
+    $('pnl').style.color=total>=0?'#22c55e':'#ef4444';
+}
+
+/* ================= HISTORY ================= */
+function renderHistory(){
+    $('tradeHistory').innerHTML=state.tradeHistory.slice(0,10).map(h=>{
+        const c=h.includes('PNL $-')?'#ef4444':h.includes('PNL')?'#22c55e':'#9ca3af';
+        return `<li style="color:${c}">${h}</li>`;
+    }).join('');
+}
+
+/* ================= LOOP ================= */
+setInterval(()=>{
+    generateCandle();
+
+    state.positions.forEach(p=>{
+        if(p.stop && state.price<=p.stop) closeTrade(true);
+        if(p.take && state.price>=p.take) closeTrade(true);
+    });
+
+    rebuildChart();
+    update();
+}, state.timeframe);
+
+/* ================= INIT ================= */
+rebuildChart();
+update();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ================= STATE ================= */
+const state = {
+    mining:false, mined:0, xp:0,
+    wallet:0, bank:0, trading:0,
+    subs:[], pools:[], passive:0,
+    hashrate:10, boosts:[],
+
+    price:20000,
+    candles:[],
+    ohlc:[],
+    chartType:'line',
+
+    positions:[],
+    tradeHistory:[],
+
+    timeframe:1000,
+    pair:'BTC/USDT'
+};
+
+/* ================= WALLET ================= */
+function transferToTrading(){
+    let amt=+$('walletAmount').value||state.wallet;
+    if(amt<=0||amt>state.wallet) return toast('Invalid amount');
+    state.wallet-=amt;
+    state.trading+=amt;
+    update();
+}
+
+/* ================= CHART ================= */
+const ctx = $('chart').getContext('2d');
+let chart;
+
+function rebuildChart(){
+    if(chart) chart.destroy();
+    const labels = state.candles.map((_,i)=>i);
+
+    const priceDataset = {
+        label:'Price',
+        data:state.candles,
+        borderColor:'#22c55e',
+        tension:0.3,
+        pointRadius:0
+    };
+
+    // Trade markers
+    const tradeDataset = {
+        label:'Trades',
+        type:'scatter',
+        data: state.positions.map(p=>({x:labels.length-1, y:p.entry})),
+        pointStyle: state.positions.map(p=>p.type==='buy'?'triangle':'rectRot'),
+        backgroundColor: state.positions.map(p=>p.type==='buy'?'#22c55e':'#ef4444'),
+        pointRadius:8
+    };
+
+    // Lines for PnL
+    const pnlLines = state.positions.map(p=>{
+        const lineColor = p.pnl>=0?'#22c55e':'#ef4444';
+        return {
+            label: `PNL ${p.type.toUpperCase()}`,
+            data: state.candles.map(()=>p.entry + p.pnl/10), // scaled for visualization
+            borderColor: lineColor,
+            borderDash:[5,5],
+            pointRadius:0
+        };
+    });
+
+    chart = new Chart(ctx,{
+        type:'line',
+        data:{labels, datasets:[priceDataset, tradeDataset, ...pnlLines]},
+        options:{
+            responsive:true,
+            plugins:{legend:{display:true}},
+            scales:{x:{display:false}}
+        }
+    });
+}
+
+/* =====================================================
+   CHAT VIRTUALIZATION (SCROLL-BASED MEMORY)
+   ===================================================== */
+
+/* CONFIG */
+const CHAT_WINDOW_SIZE = 30; // messages kept in DOM
+const CHAT_SCROLL_THRESHOLD = 120; // px from top
+
+/* ELEMENT */
+const chatContainer = document.querySelector('#chat');
+// ⬆️ change #chat if your container has a different id
+
+/* MEMORY */
+let chatCache = [];
+let renderedStartIndex = 0;
+
+/* =====================================================
+   INITIALIZE CHAT CACHE
+   ===================================================== */
+function cacheChatMessages() {
+  chatCache = Array.from(chatContainer.children);
+  renderedStartIndex = Math.max(0, chatCache.length - CHAT_WINDOW_SIZE);
+  renderChatWindow();
+}
+
+/* =====================================================
+   RENDER WINDOW
+   ===================================================== */
+function renderChatWindow() {
+  chatContainer.innerHTML = '';
+
+  const visible = chatCache.slice(
+    renderedStartIndex,
+    renderedStartIndex + CHAT_WINDOW_SIZE
+  );
+
+  visible.forEach(node => chatContainer.appendChild(node));
+}
+
+/* =====================================================
+   SCROLL HANDLER
+   ===================================================== */
+chatContainer.addEventListener('scroll', () => {
+  // SCROLL UP → LOAD PREVIOUS
+  if (
+    chatContainer.scrollTop < CHAT_SCROLL_THRESHOLD &&
+    renderedStartIndex > 0
+  ) {
+    renderedStartIndex = Math.max(0, renderedStartIndex - 10);
+    renderChatWindow();
+    chatContainer.scrollTop = CHAT_SCROLL_THRESHOLD + 20;
+  }
+
+  // SCROLL DOWN → TRIM OLDER
+  if (
+    chatContainer.scrollHeight -
+      (chatContainer.scrollTop + chatContainer.clientHeight) <
+    CHAT_SCROLL_THRESHOLD
+  ) {
+    renderedStartIndex = Math.max(
+      0,
+      chatCache.length - CHAT_WINDOW_SIZE
+    );
+    renderChatWindow();
+  }
+});
+
+/* =====================================================
+   OBSERVE NEW MESSAGES
+   ===================================================== */
+const chatObserver = new MutationObserver(() => {
+  chatCache = Array.from(chatContainer.children);
+  renderedStartIndex = Math.max(0, chatCache.length - CHAT_WINDOW_SIZE);
+  renderChatWindow();
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+});
+
+chatObserver.observe(chatContainer, { childList: true });
+
+/* =====================================================
+   START
+   ===================================================== */
+setTimeout(cacheChatMessages, 300);
+
+
+/* ================= MARKET ================= */
+function generateCandle(){
+    let open=state.price;
+    let close=open+(Math.random()-0.5)*50;
+    state.price=close;
+
+    state.candles.push(close);
+    if(state.candles.length>50) state.candles.shift();
+}
+
+/* ================= TRADING ================= */
+function placeOrder(type){
+    const amt=+$('orderAmount').value;
+    if(!amt||amt>state.trading) return toast('Invalid amount');
+
+    const lev=+$('leverage').value;
+    const stop=+$('stopLoss').value||null;
+    const take=+$('takeProfit').value||null;
+
+    state.trading-=amt;
+
+    // Add trade with entry index
+    const trade = {
+        type, amount:amt, leverage:lev,
+        entry:state.price, stop, take, pnl:0,
+        index: state.candles.length-1
+    };
+
+    state.positions.push(trade);
+    state.tradeHistory.unshift(`OPEN ${type.toUpperCase()} $${amt} @ ${state.price.toFixed(2)}`);
+    toast('Trade opened');
+
+    rebuildChart();
+    update();
+}
+
+function closeTrade(auto=false){
+    if(!state.positions.length) return;
+    const p=state.positions.shift();
+    const pnl=p.pnl;
+
+    state.trading+=p.amount+pnl;
+    state.tradeHistory.unshift(`CLOSE ${p.type.toUpperCase()} | PNL $${pnl.toFixed(2)}`);
+    toast(auto?'Auto closed':'Trade closed');
+
+    rebuildChart();
+    update();
+}
+
+function updateLivePNL(){
+    if(!state.positions.length){
+        $('pnl').textContent='-';
+        return;
+    }
+    let total=0;
+    state.positions.forEach(p=>{
+        const diff=p.type==='buy'?state.price-p.entry:p.entry-state.price;
+        p.pnl=diff/p.entry*p.amount*p.leverage;
+        total+=p.pnl;
+    });
+    $('pnl').textContent='$'+total.toFixed(2);
+    $('pnl').style.color=total>=0?'#22c55e':'#ef4444';
+}
+
+/* ================= HISTORY ================= */
+function renderHistory(){
+    $('tradeHistory').innerHTML=state.tradeHistory.slice(0,10).map(h=>{
+        const c=h.includes('PNL $-')?'#ef4444':h.includes('PNL')?'#22c55e':'#9ca3af';
+        return `<li style="color:${c}">${h}</li>`;
+    }).join('');
+}
+
+/* ================= LOOP ================= */
+setInterval(()=>{
+    generateCandle();
+
+    state.positions.forEach(p=>{
+        // Auto close if stop/take triggered
+        if(p.stop && state.price<=p.stop) closeTrade(true);
+        if(p.take && state.price>=p.take) closeTrade(true);
+    });
+
+    updateLivePNL();
+    rebuildChart();
+    update();
+}, state.timeframe);
+
+/* ================= INIT ================= */
+rebuildChart();
+update();
+</script>
+
+<script>
+/* =====================================================
+   CHAT VIRTUALIZATION ENGINE (SCROLL-BASED)
+   ===================================================== */
+
+/* -------- CONFIG -------- */
+const CHAT_CONTAINER_ID = 'chat'; // change if needed
+const MAX_VISIBLE = 30;           // messages kept in DOM
+const LOAD_BATCH = 10;            // messages loaded on scroll-up
+
+/* -------- STATE -------- */
+let chatCache = [];
+let isLoadingOld = false;
+
+/* -------- INIT -------- */
+const chatBox = document.getElementById(CHAT_CONTAINER_ID);
+if (!chatBox) {
+  console.warn('Chat container not found');
+  return;
+}
+
+/* -------- OBSERVE NEW MESSAGES -------- */
+const chatObserver = new MutationObserver(mutations => {
+  mutations.forEach(m => {
+    m.addedNodes.forEach(node => {
+      if (node.nodeType === 1) {
+        chatCache.push(node);
+        trimChat();
+      }
+    });
+  });
+});
+
+chatObserver.observe(chatBox, { childList: true });
+
+/* -------- REMOVE OLD MESSAGES -------- */
+function trimChat() {
+  while (chatBox.children.length > MAX_VISIBLE) {
+    const first = chatBox.firstElementChild;
+    chatCache.unshift(first);
+    chatBox.removeChild(first);
+  }
+}
+
+/* -------- RESTORE ON SCROLL UP -------- */
+chatBox.addEventListener('scroll', () => {
+  if (chatBox.scrollTop < 40 && !isLoadingOld) {
+    restoreOldMessages();
+  }
+});
+
+/* -------- RESTORE FUNCTION -------- */
+function restoreOldMessages() {
+  if (!chatCache.length) return;
+
+  isLoadingOld = true;
+
+  const fragment = document.createDocumentFragment();
+  const restoreCount = Math.min(LOAD_BATCH, chatCache.length);
+
+  for (let i = 0; i < restoreCount; i++) {
+    fragment.prepend(chatCache.shift());
+  }
+
+  const prevHeight = chatBox.scrollHeight;
+  chatBox.prepend(fragment);
+
+  // maintain scroll position
+  chatBox.scrollTop = chatBox.scrollHeight - prevHeight;
+
+  isLoadingOld = false;
+}
+</script>
+
+<script>
+/* ================= ADVANCED TRADE VISUAL ADD-ON ================= */
+
+// Ensure annotation plugin exists
+if(typeof Chart !== 'undefined' && Chart.Annotation){
+    Chart.register(Chart.Annotation);
+}
+
+/* === Add Trade Visuals === */
+function addAdvancedTradeVisual(trade){
+    if(!chart.options.plugins.annotation){
+        chart.options.plugins.annotation = { annotations:{} };
+    }
+
+    const baseIndex = chart.data.labels.length - 1;
+    const idBase = `trade-${Date.now()}`;
+
+    /* === ENTRY LINE === */
+    chart.options.plugins.annotation.annotations[idBase+'-entry'] = {
+        type:'line',
+        scaleID:'y',
+        value: trade.entry,
+        borderWidth:2,
+        borderColor: trade.type==='buy' ? '#22c55e' : '#ef4444',
+        label:{
+            enabled:true,
+            content:`ENTRY $${trade.entry.toFixed(2)}`,
+            backgroundColor:'#111',
+            color:'#fff'
+        }
+    };
+
+    /* === ENTRY MARKER (FIXED) === */
+    chart.data.datasets.push({
+        label:`entry-${idBase}`,
+        type:'scatter',
+        data:[{x: baseIndex, y: trade.entry}],
+        pointRadius:9,
+        pointStyle:'circle',
+        backgroundColor: trade.type==='buy' ? '#22c55e' : '#ef4444',
+        showLine:false
+    });
+
+    /* === FLOATING PNL TAG === */
+    chart.options.plugins.annotation.annotations[idBase+'-pnl'] = {
+        type:'label',
+        xValue: baseIndex,
+        yValue: trade.entry,
+        backgroundColor:'#111',
+        color:'#fff',
+        font:{weight:'bold'},
+        content:'PNL',
+        padding:6
+    };
+
+    trade.visualId = idBase;
+    chart.update();
+}
+
+/* === Remove Trade Visuals === */
+function removeAdvancedTradeVisual(trade){
+    if(!trade.visualId) return;
+
+    Object.keys(chart.options.plugins.annotation.annotations).forEach(k=>{
+        if(k.includes(trade.visualId)){
+            delete chart.options.plugins.annotation.annotations[k];
+        }
+    });
+
+    chart.data.datasets = chart.data.datasets.filter(
+        ds=>!ds.label?.includes(trade.visualId)
+    );
+
+    chart.update();
+}
+
+/* === LIVE UPDATE PNL TAG === */
+function updateFloatingPNL(){
+    if(!state.positions.length) return;
+
+    const p = state.positions[0];
+    if(!p.visualId) return;
+
+    const diff = p.type==='buy'
+        ? state.price - p.entry
+        : p.entry - state.price;
+
+    const pnl = diff / p.entry * p.amount * p.leverage;
+    const isProfit = pnl >= 0;
+
+    const tag = chart.options.plugins.annotation.annotations[p.visualId+'-pnl'];
+
+    tag.yValue = state.price;
+    tag.content = `${isProfit?'▲':'▼'} $${state.price.toFixed(2)} | ${pnl.toFixed(2)}`;
+    tag.backgroundColor = isProfit ? '#22c55e' : '#ef4444';
+    tag.color = '#000';
+
+    chart.update();
+}
+
+/* === HOOK INTO EXISTING LOGIC (NON-DESTRUCTIVE) === */
+const _placeOrder = placeOrder;
+placeOrder = function(type){
+    _placeOrder(type);
+    const trade = state.positions[state.positions.length-1];
+    if(trade) addAdvancedTradeVisual(trade);
+};
+
+const _closeTrade = closeTrade;
+closeTrade = function(auto=false){
+    const trade = state.positions[0];
+    if(trade) removeAdvancedTradeVisual(trade);
+    _closeTrade(auto);
+};
+
+/* === PNL UPDATE LOOP === */
+setInterval(updateFloatingPNL, 400);
+
+</script>
+
+<script>
+/* ================= DRAGGABLE SL / TP ADD-ON ================= */
+
+function addSLTP(trade){
+    if(!chart.options.plugins.annotation) chart.options.plugins.annotation = {annotations:{}};
+
+    const id = trade.visualId;
+
+    chart.options.plugins.annotation.annotations[id+'-sl'] = {
+        type:'line',
+        scaleID:'y',
+        value: trade.stop || trade.entry * 0.98,
+        borderColor:'#ef4444',
+        borderWidth:2,
+        draggable:true,
+        label:{enabled:true, content:'STOP LOSS'}
+    };
+
+    chart.options.plugins.annotation.annotations[id+'-tp'] = {
+        type:'line',
+        scaleID:'y',
+        value: trade.take || trade.entry * 1.02,
+        borderColor:'#22c55e',
+        borderWidth:2,
+        draggable:true,
+        label:{enabled:true, content:'TAKE PROFIT'}
+    };
+
+    chart.update();
+}
+
+/* Capture drag updates */
+chart?.options?.plugins?.annotation?.listeners = {
+    dragend(ctx){
+        const trade = state.positions[0];
+        if(!trade) return;
+
+        trade.stop = chart.options.plugins.annotation.annotations[trade.visualId+'-sl']?.value;
+        trade.take = chart.options.plugins.annotation.annotations[trade.visualId+'-tp']?.value;
+    }
+};
+
+/* Hook into existing trade visuals */
+const _addVisual = addAdvancedTradeVisual;
+addAdvancedTradeVisual = function(trade){
+    _addVisual(trade);
+    addSLTP(trade);
+};
+</script>
+
+<script>
+/* ================= PNL ZONE SHADING ================= */
+
+function updatePNLZone(){
+    if(!state.positions.length) return;
+    const p = state.positions[0];
+
+    const profitZone = {
+        type:'box',
+        yMin:p.entry,
+        yMax:Math.max(state.price,p.entry),
+        backgroundColor:'rgba(34,197,94,0.15)'
+    };
+
+    const lossZone = {
+        type:'box',
+        yMin:Math.min(state.price,p.entry),
+        yMax:p.entry,
+        backgroundColor:'rgba(239,68,68,0.15)'
+    };
+
+    const ann = chart.options.plugins.annotation.annotations;
+    ann['profit-zone'] = profitZone;
+    ann['loss-zone'] = lossZone;
+
+    chart.update();
+}
+
+setInterval(updatePNLZone, 500);
+</script>
+<script>
+/* ================= AI TRADING BOT ================= */
+
+let AI_BOT_ACTIVE = false;
+
+function aiPredict(){
+    if(state.candles.length < 10) return null;
+
+    const prices = state.candles.slice(-10);
+    const momentum = prices[9] - prices[0];
+    const volatility = Math.max(...prices) - Math.min(...prices);
+
+    if(momentum > volatility * 0.3) return 'buy';
+    if(momentum < -volatility * 0.3) return 'sell';
+    return null;
+}
+
+function aiTrade(){
+    if(!AI_BOT_ACTIVE || state.positions.length) return;
+
+    const signal = aiPredict();
+    if(!signal) return;
+
+    $('orderAmount').value = Math.min(50, state.trading);
+    $('leverage').value = 2;
+
+    placeOrder(signal);
+    toast(`🤖 AI BOT: ${signal.toUpperCase()} signal executed`);
+}
+
+setInterval(aiTrade, 3000);
+</script>
+<script>
+function toggleAIBot(){
+    AI_BOT_ACTIVE = !AI_BOT_ACTIVE;
+    $('aiStatus').textContent = AI_BOT_ACTIVE ? 'ON' : 'OFF';
+    toast(AI_BOT_ACTIVE ? 'AI Bot Activated' : 'AI Bot Disabled');
+}
+</script>
+<script>
+/* ================= AI PORTFOLIO MANAGER ================= */
+
+function aiCanOpenTrade(){
+    return state.positions.length < 3 && state.trading > 50;
+}
+
+function aiPositionBias(){
+    return state.positions.reduce((t,p)=>{
+        return t + (p.type==='buy'?1:-1);
+    },0);
+}
+</script>
+<script>
+/* ================= AI CONFIDENCE ENGINE ================= */
+
+function aiConfidence(){
+    if(state.candles.length < 15) return 0;
+
+    const recent = state.candles.slice(-15);
+    const trend = recent[14] - recent[0];
+    const volatility = Math.max(...recent) - Math.min(...recent);
+
+    let score = 50;
+    score += trend > 0 ? 20 : -20;
+    score += volatility < trend ? 15 : -10;
+
+    return Math.max(0, Math.min(100, score));
+}
+</script>
+<script>
+/* ================= AI PATTERN MEMORY ================= */
+
+const AI_MEMORY = {
+    wins:[],
+    losses:[]
+};
+
+function aiRecordTrade(pnl){
+    const snapshot = state.candles.slice(-10);
+    pnl > 0 ? AI_MEMORY.wins.push(snapshot) : AI_MEMORY.losses.push(snapshot);
+}
+</script>
+<script>
+const _closeTradeAI = closeTrade;
+closeTrade = function(auto=false){
+    const trade = state.positions[0];
+    if(trade) aiRecordTrade(trade.pnl);
+    _closeTradeAI(auto);
+};
+</script>
+<script>
+/* ================= AI CORE ================= */
+
+let AI_MODE = 'off';
+let AI_MEMORY = [];
+let AI_DRAWDOWN_LIMIT = -15; // %
+
+function setAIMode(mode){
+    AI_MODE = mode;
+    toast(`AI Mode: ${mode.toUpperCase()}`);
+}
+
+function aiConfidence(signal){
+    let score = 500;
+    if(signal.trend) score += 20;
+    if(signal.momentum) score += 15;
+    if(signal.volatility < 0.5) score += 10;
+    return Math.min(score,100);
+}
+
+function aiRiskCheck(){
+    const pnl = state.positions.reduce((t,p)=>t+p.pnl,0);
+    return pnl >= (AI_DRAWDOWN_LIMIT/100)*state.trading;
+}
+</script>
+
+<script>
+/* ================= NEURAL MEMORY ================= */
+
+function aiRemember(signal, result){
+    AI_MEMORY.push({
+        pattern: signal,
+        outcome: result,
+        time: Date.now()
+    });
+    if(AI_MEMORY.length > 100) AI_MEMORY.shift();
+}
+
+function aiRecall(signal){
+    const matches = AI_MEMORY.filter(m=>m.pattern.type===signal.type);
+    if(!matches.length) return 0;
+    const wins = matches.filter(m=>m.outcome>0).length;
+    return wins / matches.length;
+}
+</script>
+
+<script>
+/* ================= BACKTEST ================= */
+
+function aiBacktest(){
+    let balance = 1000;
+    state.candles.slice(-50).forEach((price,i,a)=>{
+        if(i<5) return;
+        if(a[i]>a[i-5]) balance+=10;
+        else balance-=10;
+    });
+    toast(`AI Backtest Result: $${balance.toFixed(2)}`);
+}
+</script>
+
+<script>
+/* ================= PORTFOLIO AI ================= */
+
+function aiPortfolioTrade(signal){
+    if(state.positions.length>=3) return;
+    const amt = Math.min(100,state.trading);
+    $('orderAmount').value = amt;
+    $('leverage').value = AI_MODE==='pro'?3:2;
+    placeOrder(signal.type);
+}
+</script>
+
+<script>
+/* ================= AI RISK CONTROL ================= */
+
+setInterval(()=>{
+    if(!aiRiskCheck() && state.positions.length){
+        closeTrade(true);
+        toast('🤖 AI Risk Control: Trade closed');
+    }
+},1000);
+</script>
+
+<script>
+/* ================= INDICATORS ================= */
+
+function toggleIndicator(type){
+    if(!chart) return;
+
+    if(type==='ema'){
+        const ema = state.candles.map((v,i,a)=>{
+            const k=2/(10+1);
+            return i? v*k + a[i-1]*(1-k):v;
+        });
+        chart.data.datasets.push({
+            label:'EMA',
+            data:ema,
+            borderColor:'#3b82f6',
+            pointRadius:0
+        });
+    }
+
+    if(type==='rsi'){
+        toast('RSI calculated internally for AI (not plotted)');
+    }
+
+    if(type==='vwap'){
+        const vwap = state.candles.map((v,i)=>(
+            state.candles.slice(0,i+1).reduce((s,p)=>s+p,0)/(i+1)
+        ));
+        chart.data.datasets.push({
+            label:'VWAP',
+            data:vwap,
+            borderColor:'#facc15',
+            pointRadius:0
+        });
+    }
+
+    if(type==='trend'){
+        toast('Trend Strength Active');
+    }
+
+    if(type==='volatility'){
+        toast('Volatility Bands Active');
+    }
+
+    chart.update();
+}
+</script>
+
+<script>
+/* ================= AI DECISION LOOP ================= */
+
+setInterval(()=>{
+    if(AI_MODE==='off' || state.positions.length && AI_MODE!=='pro') return;
+
+    const trend = state.candles.slice(-5).every((v,i,a)=>i===0||v>=a[i-1]);
+    const momentum = state.candles[state.candles.length-1] - state.candles[state.candles.length-5];
+    const volatility = Math.abs(momentum/state.price);
+
+    const signal = {
+        type: trend ? 'buy':'sell',
+        trend, momentum, volatility
+    };
+
+    const confidence = aiConfidence(signal);
+    const memoryBoost = aiRecall(signal);
+
+    if(confidence + memoryBoost*50 > 80){
+        if(AI_MODE==='assist'){
+            toast(`🤖 AI Suggests ${signal.type.toUpperCase()} (${confidence}%)`);
+        } else {
+            aiPortfolioTrade(signal);
+            aiRemember(signal, 0);
+        }
+    }
+},2500);
+</script>
+
+<script>
+/* ================= AI LIQUIDITY HEATMAP ================= */
+
+function aiLiquidityZones(){
+    if(state.candles.length < 20) return;
+
+    const buckets = {};
+    state.candles.forEach(p=>{
+        const level = Math.round(p/50)*50;
+        buckets[level] = (buckets[level]||0)+1;
+    });
+
+    const zones = Object.entries(buckets)
+        .filter(([_,c])=>c>3)
+        .map(([l])=>Number(l));
+
+    if(!chart.options.plugins.annotation) chart.options.plugins.annotation={annotations:{}};
+
+    zones.forEach((z,i)=>{
+        chart.options.plugins.annotation.annotations[`liq-${i}`]={
+            type:'box',
+            yMin:z-20,
+            yMax:z+20,
+            backgroundColor:'rgba(59,130,246,0.12)',
+            borderWidth:0
+        };
+    });
+
+    chart.update();
+}
+
+setInterval(aiLiquidityZones, 4000);
+</script>
+
+<script>
+/* ================= MULTI-TIMEFRAME CONFIRMATION ================= */
+
+function aiMTFConfirm(){
+    if(state.candles.length < 20) return true;
+
+    const shortTrend = state.candles.slice(-5).every((v,i,a)=>i===0||v>=a[i-1]);
+    const longTrend = state.candles.slice(-15).every((v,i,a)=>i===0||v>=a[i-1]);
+
+    return shortTrend === longTrend;
+}
+</script>
+
+<script>
+/* ================= AI SELF-TRAINING ================= */
+
+function aiTrain(){
+    if(!state.tradeHistory.length) return;
+
+    const last = state.tradeHistory[0];
+    if(!last.includes('PNL')) return;
+
+    const pnl = Number(last.split('PNL $')[1]);
+    AI_MEMORY.push({
+        result:pnl,
+        market:state.price,
+        time:Date.now()
+    });
+
+    if(AI_MEMORY.length > 200) AI_MEMORY.shift();
+}
+
+setInterval(aiTrain, 4000);
+</script>
+
+<script>
+/* =====================================================
+   AI TRADING SUBSCRIPTION CORE
+   ===================================================== */
+
+if (!window.__AI_SUB_CORE__) {
+window.__AI_SUB_CORE__ = true;
+
+const AI_SUB_KEY = 'AI_TRADING_SUB_ACTIVE';
+
+// Default: OFF (very important)
+if (localStorage.getItem(AI_SUB_KEY) === null) {
+    localStorage.setItem(AI_SUB_KEY, 'false');
+}
+
+function hasAISubscription() {
+    return localStorage.getItem(AI_SUB_KEY) === 'true';
+}
+
+function activateAISubscription() {
+    localStorage.setItem(AI_SUB_KEY, 'true');
+    toast('🤖 AI Trading Subscription Activated');
+}
+
+function deactivateAISubscription() {
+    localStorage.setItem(AI_SUB_KEY, 'false');
+}
+
+/* HARD BLOCK AI AT BOOT */
+AI_BOT_ACTIVE = false;
+AI_MODE = 'off';
+
+}
+</script>
+
+
+<script>
+/* =====================================================
+   LIVE CHART + TRADE PERSISTENCE ENGINE
+   ===================================================== */
+
+/* ---------------- SYMBOL STATE ---------------- */
+let CURRENT_SYMBOL = 'BTCUSDT'; // must match your symbol selector
+const TRADE_BOOK = {};          // trades saved per symbol
+
+/* ---------------- SAVE TRADES ---------------- */
+function saveTrades() {
+  if (!CURRENT_SYMBOL) return;
+  TRADE_BOOK[CURRENT_SYMBOL] = JSON.parse(
+    JSON.stringify(state.positions || [])
+  );
+}
+
+/* ---------------- RESTORE TRADES ---------------- */
+function restoreTrades() {
+  if (!CURRENT_SYMBOL) return;
+  state.positions = TRADE_BOOK[CURRENT_SYMBOL]
+    ? JSON.parse(JSON.stringify(TRADE_BOOK[CURRENT_SYMBOL]))
+    : [];
+}
+
+/* ---------------- HOOK TRADE ACTIONS ---------------- */
+const _placeOrder = placeOrder;
+placeOrder = function(type) {
+  _placeOrder(type);
+  saveTrades();
+};
+
+const _closeTradePersist = closeTrade;
+closeTrade = function(auto = false) {
+  _closeTradePersist(auto);
+  saveTrades();
+};
+
+/* =====================================================
+   CHART CONTINUITY (NEVER DISAPPEARS)
+   ===================================================== */
+
+/* Prevent chart destruction */
+const _destroyChart = chart.destroy;
+chart.destroy = function() {
+  // override destroy → chart stays alive
+  console.warn('Chart destroy prevented (state preserved)');
+};
+
+/* Keep dataset alive when switching views */
+function preserveChartData() {
+  if (!chart || !chart.data) return;
+
+  chart.data.datasets.forEach(ds => {
+    ds.hidden = false;
+  });
+
+  chart.update('none');
+}
+
+/* =====================================================
+   SYMBOL SWITCH HANDLER
+   ===================================================== */
+function switchSymbol(newSymbol) {
+  if (newSymbol === CURRENT_SYMBOL) return;
+
+  // save trades for old symbol
+  saveTrades();
+
+  CURRENT_SYMBOL = newSymbol;
+
+  // reset chart price data ONLY
+  state.candles.length = 0;
+
+  // restore trades if same symbol later
+  restoreTrades();
+
+  preserveChartData();
+}
+
+/* =====================================================
+   LIVE PRICE FEED CONTINUITY
+   ===================================================== */
+setInterval(() => {
+  if (!chart || !state.candles.length) return;
+
+  // force chart to keep moving even during UI switches
+  chart.data.datasets[0].data = [...state.candles];
+  chart.update('none');
+}, 1000);
+
+/* =====================================================
+   AUTO RESTORE ON CHART VIEW SWITCH
+   ===================================================== */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    restoreTrades();
+    preserveChartData();
+  }
+});
+
+/* =====================================================
+   SAFETY: RESTORE ON ANY UI RE-RENDER
+   ===================================================== */
+window.addEventListener('resize', preserveChartData);
+</script>
+
+<script>
+/* =====================================================
+   PRICE TRAIL ADD-ON FOR TRADING CHART
+   ===================================================== */
+
+/* -------- CONFIG -------- */
+const MAX_POINTS = 50;  // maximum points visible on chart
+const PRICE_VOLATILITY = 20; // controls how much the price moves per tick
+
+/* -------- ADD-ON FUNCTION: MOVE PRICE WITH TRAIL -------- */
+function updatePriceTrail() {
+    // 1️⃣ Calculate new price movement
+    let lastPrice = state.price;
+    let move = (Math.random() - 0.5) * PRICE_VOLATILITY; // random up/down
+    state.price = Math.max(0, lastPrice + move); // prevent negative price
+
+    // 2️⃣ Append new price to candles
+    state.candles.push(state.price);
+
+    // 3️⃣ Trim old points for smooth flow
+    if(state.candles.length > MAX_POINTS) {
+        state.candles.shift();
+    }
+
+    // 4️⃣ Update OHLC for candlestick support (optional)
+    const open = lastPrice;
+    const high = Math.max(open, state.price);
+    const low  = Math.min(open, state.price);
+    const close = state.price;
+    state.ohlc.push({open, high, low, close});
+    if(state.ohlc.length > MAX_POINTS) state.ohlc.shift();
+
+    // 5️⃣ Update chart datasets
+    if(chart) {
+        chart.data.labels = state.candles.map((_,i)=>i);
+
+        if(state.chartType === 'line' || state.chartType === 'area' || state.chartType === 'lineMA' || state.chartType === 'pnlOverlay') {
+            chart.data.datasets[0].data = [...state.candles];
+        } else if(state.chartType === 'candlestick') {
+            chart.data.datasets[0].data = state.ohlc.map(c=>c.close);
+            chart.data.datasets[0].backgroundColor = state.ohlc.map(c => c.close >= c.open ? '#22c55e' : '#ef4444');
+        }
+
+        chart.update('none');
+    }
+
+    // 6️⃣ Keep live PNL in sync
+    if(state.positions.length) updateLivePNL();
+}
+
+/* -------- INTEGRATE INTO REAL-TIME LOOP -------- */
+if(!window.priceTrailInterval) {
+    window.priceTrailInterval = setInterval(updatePriceTrail, state.timeframe || 1000);
+}
+
+/* -------- OPTIONAL: TRIM TRADE MARKERS TO FIT -------- */
+function trimTradeMarkers() {
+    if(!chart) return;
+    if(state.positions.length === 0) return;
+    // remove annotations that are older than visible candle window
+    if(chart.options.plugins.annotation) {
+        Object.entries(chart.options.plugins.annotation.annotations).forEach(([id,ann])=>{
+            if(ann.value < state.candles.length - MAX_POINTS) {
+                delete chart.options.plugins.annotation.annotations[id];
+            }
+        });
+    }
+    chart.update('none');
+}
+
+/* -------- HOOK INTO LOOP -------- */
+setInterval(trimTradeMarkers, 1000);
+
+/* ================= INIT ================= */
+rebuildChart();
+update();
+</script>
+
+<script>
+/* ======================================================
+   ADVANCED MARKET INTELLIGENCE ADD-ON
+   ====================================================== */
+
+/* ---------- CONFIG ---------- */
+const MAX_VISIBLE_POINTS = 60;
+const BASE_VOLATILITY = 18;
+const MA_PERIOD = 9;
+const EMA_PERIOD = 21;
+
+/* ---------- AI MARKET BIAS ---------- */
+function aiMarketBias(){
+    if(state.positions.length === 0) return 0;
+    let bias = 0;
+    state.positions.forEach(p=>{
+        bias += p.type === 'buy' ? 1 : -1;
+    });
+    return bias / state.positions.length;
+}
+
+/* ---------- AI PRICE ENGINE ---------- */
+function aiPriceMove(){
+    const bias = aiMarketBias();
+    const noise = (Math.random() - 0.5) * BASE_VOLATILITY;
+    const trend = bias * (BASE_VOLATILITY * 0.35);
+    state.price = Math.max(1, state.price + noise + trend);
+}
+
+/* ---------- TRAIL HANDLER ---------- */
+function pushTrail(){
+    state.candles.push(state.price);
+    if(state.candles.length > MAX_VISIBLE_POINTS) state.candles.shift();
+
+    state.ohlc.push({
+        open: state.price,
+        high: state.price + Math.random()*10,
+        low: state.price - Math.random()*10,
+        close: state.price
+    });
+    if(state.ohlc.length > MAX_VISIBLE_POINTS) state.ohlc.shift();
+}
+
+/* ---------- MOVING AVERAGES ---------- */
+function calcMA(period){
+    return state.candles.map((_,i,a)=>{
+        const slice = a.slice(Math.max(0,i-period),i+1);
+        return slice.reduce((s,v)=>s+v,0)/slice.length;
+    });
+}
+
+function calcEMA(period){
+    const k = 2/(period+1);
+    let ema = [];
+    state.candles.forEach((p,i)=>{
+        ema[i] = i===0 ? p : (p*k + ema[i-1]*(1-k));
+    });
+    return ema;
+}
+
+/* ---------- HEATMAP (BUY / SELL ZONES) ---------- */
+function tradeHeatmap(){
+    let buys = state.positions.filter(p=>p.type==='buy').length;
+    let sells = state.positions.filter(p=>p.type==='sell').length;
+    return buys > sells ? 'rgba(34,197,94,0.15)' :
+           sells > buys ? 'rgba(239,68,68,0.15)' :
+           'rgba(156,163,175,0.08)';
+}
+
+/* ---------- PNL REFLECTION LINE ---------- */
+function pnlLines(){
+    return state.positions.map(p=>{
+        return state.candles.map(()=>p.entry);
+    });
+}
+
+/* ---------- CHART PATCH ---------- */
+function enhanceChart(){
+    if(!chart) return;
+
+    const ma = calcMA(MA_PERIOD);
+    const ema = calcEMA(EMA_PERIOD);
+
+    chart.data.datasets = chart.data.datasets.filter(d=>!d._addon);
+
+    chart.data.datasets.push(
+        {
+            label:`MA(${MA_PERIOD})`,
+            data:ma,
+            borderColor:'#facc15',
+            borderDash:[5,5],
+            pointRadius:0,
+            _addon:true
+        },
+        {
+            label:`EMA(${EMA_PERIOD})`,
+            data:ema,
+            borderColor:'#38bdf8',
+            pointRadius:0,
+            _addon:true
+        }
+    );
+
+    pnlLines().forEach((line,i)=>{
+        chart.data.datasets.push({
+            label:`PNL ${i+1}`,
+            data:line,
+            borderColor: state.positions[i].type==='buy'?'#22c55e':'#ef4444',
+            borderDash:[3,3],
+            pointRadius:0,
+            _addon:true
+        });
+    });
+
+    chart.options.plugins.legend.display = true;
+    chart.options.plugins.background = tradeHeatmap();
+
+    chart.update('none');
+}
+
+/* ---------- MASTER LOOP ---------- */
+if(!window.marketIntelLoop){
+    window.marketIntelLoop = setInterval(()=>{
+        aiPriceMove();
+        pushTrail();
+        updateLivePNL();
+        enhanceChart();
+        update();
+    }, state.timeframe || 1000);
+}
+</script>
+<script>
+/* ================= RELATIVE STOP LOSS & TAKE PROFIT ================= */
+if (!window.__REL_SLTP__) {
+window.__REL_SLTP__ = true;
+
+// Draw SL/TP lines on the chart
+function drawSLTPLines(position) {
+    if (!chart?.options?.plugins) return;
+
+    if (!chart.options.plugins.annotation)
+        chart.options.plugins.annotation = { annotations: {} };
+
+    const id = 'trade-' + Date.now();
+    position._ann = id;
+
+    // Draw Stop Loss
+    if (position.stop) {
+        chart.options.plugins.annotation.annotations[id + '-sl'] = {
+            type: 'line',
+            scaleID: 'y',
+            value: position.stop,
+            borderColor: '#ef4444',
+            borderWidth: 2,
+            label: {
+                enabled: true,
+                content: `SL $${position.stop.toFixed(2)}`,
+                backgroundColor: '#ef4444',
+                color: '#fff',
+                position: 'start'
+            }
+        };
+    }
+
+    // Draw Take Profit
+    if (position.take) {
+        chart.options.plugins.annotation.annotations[id + '-tp'] = {
+            type: 'line',
+            scaleID: 'y',
+            value: position.take,
+            borderColor: '#22c55e',
+            borderWidth: 2,
+            label: {
+                enabled: true,
+                content: `TP $${position.take.toFixed(2)}`,
+                backgroundColor: '#22c55e',
+                color: '#fff',
+                position: 'start'
+            }
+        };
+    }
+
+    chart.update('none');
+}
+
+// Remove SL/TP lines
+function removeSLTPLines(position) {
+    if (!chart?.options?.plugins?.annotation || !position._ann) return;
+
+    delete chart.options.plugins.annotation.annotations[position._ann + '-sl'];
+    delete chart.options.plugins.annotation.annotations[position._ann + '-tp'];
+
+    chart.update('none');
+}
+
+// Hook into placeOrder to add relative SL/TP
+const _origPlaceOrder = window.placeOrder;
+window.placeOrder = function(type) {
+    // Read the Stop Loss and Take Profit input values
+    const stopOffset = Number(document.getElementById('stopLoss').value) || null;
+    const takeOffset = Number(document.getElementById('takeProfit').value) || null;
+
+    // Call original placeOrder
+    _origPlaceOrder(type);
+
+    // Grab the last position created
+    const pos = state.positions.at(-1);
+    if (!pos) return;
+
+    // Set SL/TP relative to entry price
+    if (stopOffset !== null) {
+        pos.stop = type === 'buy'
+            ? pos.entry - stopOffset // SL below entry
+            : pos.entry + stopOffset; // SL above entry for sell
+    }
+
+    if (takeOffset !== null) {
+        pos.take = type === 'buy'
+            ? pos.entry + takeOffset // TP above entry
+            : pos.entry - takeOffset; // TP below entry for sell
+    }
+
+    // Draw lines
+    drawSLTPLines(pos);
+};
+
+// Hook into closeTrade to remove SL/TP
+const _origCloseTrade = window.closeTrade;
+window.closeTrade = function(auto=false){
+    if (state.positions.length === 0) return;
+    const pos = state.positions[0]; // closing first trade
+    removeSLTPLines(pos);
+    _origCloseTrade(auto);
+};
+
+// ================= MASTER LOOP (CHECK SL/TP) =================
+setInterval(()=>{
+    state.positions.forEach((p,i)=>{
+        const hitSL = p.stop !== null && (
+            (p.type==='buy' && state.price <= p.stop) ||
+            (p.type==='sell' && state.price >= p.stop)
+        );
+
+        const hitTP = p.take !== null && (
+            (p.type==='buy' && state.price >= p.take) ||
+            (p.type==='sell' && state.price <= p.take)
+        );
+
+        if (hitSL) {
+            closeTrade(p, 'STOP LOSS');
+            state.positions.splice(i,1);
+        } else if (hitTP) {
+            closeTrade(p, 'TAKE PROFIT');
+            state.positions.splice(i,1);
+        }
+    });
+
+    chart?.update('none');
+    update();
+}, 200);
+
+}
+</script>
+
+<script>
+/* ================= DYNAMIC SL/TP LINES WITH PNL ================= */
+if (!window.__SLTP_PNL__) {
+window.__SLTP_PNL__ = true;
+
+// Update SL/TP labels dynamically with PNL
+function updateSLTPLines() {
+    if (!chart?.options?.plugins?.annotation) return;
+
+    state.positions.forEach(p=>{
+        const annId = p._ann;
+        if (!annId) return;
+
+        // Update Stop Loss line label
+        if (p.stop && chart.options.plugins.annotation.annotations[annId + '-sl']) {
+            const pnl = ((p.type==='buy' ? p.stop - p.entry : p.entry - p.stop) / p.entry * p.amount * p.leverage).toFixed(2);
+            chart.options.plugins.annotation.annotations[annId + '-sl'].label.content = `SL $${p.stop.toFixed(2)} | PNL $${pnl}`;
+        }
+
+        // Update Take Profit line label
+        if (p.take && chart.options.plugins.annotation.annotations[annId + '-tp']) {
+            const pnl = ((p.type==='buy' ? p.take - p.entry : p.entry - p.take) / p.entry * p.amount * p.leverage).toFixed(2);
+            chart.options.plugins.annotation.annotations[annId + '-tp'].label.content = `TP $${p.take.toFixed(2)} | PNL $${pnl}`;
+        }
+    });
+
+    chart.update('none');
+}
+
+// Update every 300ms
+setInterval(updateSLTPLines, 300);
+}
+</script>
+
+
+<script>
+/* =========================================================
+   MINING ZEROS + XP + SLOW PROGRESS
+   ========================================================= */
+if (!window.__MINING_BAR_ADDON__) {
+window.__MINING_BAR_ADDON__ = true;
+
+
+/* ---------- STATE ---------- */
+const mineBarState = {
+    mining: false,
+    atomic: 0,           // zero-first units
+    wallet: 0,           // mined amount reflected in dollars
+    xp: 0,               // experience points
+    hashrate: 10,        // H/s
+    interval: null
+};
+
+/* ---------- ELEMENTS ---------- */
+const barEl = document.getElementById('mineBar');
+const zerosEl = document.getElementById('miningZeros');
+const minedEl = document.getElementById('mined');
+const xpEl = document.getElementById('xp');
+const mineBtn = document.querySelector('#mining button');
+
+/* ---------- CONSTANTS ---------- */
+
+const ATOMIC_PER_DOLLAR = 100000; // 0.001 per atomic unit
+const MINE_SPEED = 1;           // slow mining for upgrades
+const XP_PER_TICK = 1;          // XP per mining tick
+
+/* ---------- FORMATTERS ---------- */
+function formatZeros(val) {
+    return (val / ATOMIC_PER_DOLLAR).toFixed(7);
+}
+
+/* ---------- UPDATE UI ---------- */
+function updateMiningUI() {
+    zerosEl.textContent = formatZeros(mineBarState.atomic);
+
+    // Show dollars when atomic progress is enough
+    minedEl.textContent = '$' + formatZeros(mineBarState.atomic);
+
+    // XP display
+    xpEl.textContent = mineBarState.xp;
+
+    // Progress bar relative to one full dollar
+    const progress = (mineBarState.atomic % ATOMIC_PER_DOLLAR) / ATOMIC_PER_DOLLAR * 10000000;
+    barEl.style.width = progress + '%';
+}
+
+/* ---------- MINING LOOP ---------- */
+function startMiningBar() {
+    if (mineBarState.interval) return;
+    mineBtn.textContent = 'Stop Mining';
+    mineBarState.interval = setInterval(() => {
+        // 1️⃣ Mine atomic units slowly
+        mineBarState.atomic += MINE_SPEED * mineBarState.hashrate;
+        mineBarState.xp += XP_PER_TICK;
+
+        updateMiningUI();
+    }, 100); // 1 second per tick for slow mining
+}
+
+/* ---------- STOP MINING ---------- */
+function stopMiningBar() {
+    clearInterval(mineBarState.interval);
+    mineBarState.interval = null;
+    mineBtn.textContent = 'Start Mining';
+}
+// ================= MINING =================
+
+
+function toggleMining(){state.mining=!state.mining;if(state.mining) mineLoop();}
+function mineLoop() {
+    if (!state.mining) return;
+state.mined += state.hashrate;
+state.xp++;
+$('mineBar').style.width = (state.xp % 100) + '%';
+update();
+setTimeout(mineLoop,1000);
+    // Show atomic zeros
+    if (zerosEl) {
+        zerosEl.textContent = (state.mined / ATOMIC_PER_DOLLAR).toFixed(7);
+    }
+
+    // Show money only after threshold
+    if (state.mined / ATOMIC_PER_DOLLAR >= MONEY_THRESHOLD) {
+        $('mined').textContent = '$' + (state.mined / ATOMIC_PER_DOLLAR).toFixed(7);
+    } else {
+        $('mined').textContent = '$0.000000';
+    }
+
+    // Progress bar based on XP
+    $('mineBar').style.width = (state.xp % 100) + '%';
+
+    update();
+    setTimeout(mineLoop, 100); // adjust mining speed here
+}
+
+function transferToWallet(){state.wallet += state.mined; toast(`Transferred $${state.mined.toFixed(2)} to Wallet`); state.mined=0; update();}
+
+}
+
+</script>
+
+<script>
+/* =========================================================
+   MINING DASHBOARD - SMOOTH & THRESHOLD DISPLAY
+   ========================================================= */
+
+
+if (!window.__MINING_BAR_ADDON__) {
+window.__MINING_BAR_ADDON__ = true;
+
+/* ---------- STATE ---------- */
+const mineBarState = {
+    mining: false,
+    atomic: 0,           // raw mined units
+    displayMoney: 0,     // money displayed after threshold
+    wallet: 0,           // transferred money
+    xp: 0,               // experience points
+    hashrate: 10,        // H/s
+    interval: null
+};
+
+/* ---------- ELEMENTS ---------- */
+const barEl = document.getElementById('mineBar');
+const zerosEl = document.getElementById('miningZeros');
+const minedEl = document.getElementById('mined');
+const xpEl = document.getElementById('xp');
+const mineBtn = document.querySelector('#mining button');
+
+
+/* ---------- CONSTANTS ---------- */
+const ATOMIC_PER_DOLLAR = 10_000_000;   // 0.0000001 precision
+const MINE_SPEED = 1;                   // slow mining tick
+const XP_PER_TICK = 1;                  // XP per tick
+const MONEY_THRESHOLD = 0.01;           // money appears after 1 cent
+
+/* ---------- FORMATTERS ---------- */
+function formatZeros(val) {
+    return (val / ATOMIC_PER_DOLLAR).toFixed(7);
+}
+
+/* ---------- UPDATE UI ---------- */
+function updateMiningUI() {
+    // Always show the zeros bar
+    zerosEl.textContent = formatZeros(mineBarState.atomic);
+
+    // Show dollars only if threshold reached
+    const displayAmount = mineBarState.atomic / ATOMIC_PER_DOLLAR;
+    if (displayAmount >= MONEY_THRESHOLD) {
+        mineBarState.displayMoney = displayAmount;
+    }
+
+    minedEl.textContent = '$' + mineBarState.displayMoney.toFixed(7);
+    xpEl.textContent = mineBarState.xp;
+
+    // Progress bar relative to 1 dollar
+    const progress = (mineBarState.atomic % ATOMIC_PER_DOLLAR) / ATOMIC_PER_DOLLAR * 100;
+    barEl.style.width = progress + '%';
+}
+
+/* ---------- MINING LOOP ---------- */
+function startMiningBar() {
+    if (mineBarState.interval) return;
+    mineBtn.textContent = 'Stop Mining';
+
+    mineBarState.interval = setInterval(() => {
+        // Mine atomic units slowly
+        mineBarState.atomic += MINE_SPEED * mineBarState.hashrate;
+        mineBarState.xp += XP_PER_TICK;
+
+        updateMiningUI();
+    }, 100000); // 1 second per tick
+}
+
+/* ---------- STOP MINING ---------- */
+function stopMiningBar() {
+    clearInterval(mineBarState.interval);
+    mineBarState.interval = null;
+    mineBtn.textContent = 'Start Mining';
+}
+
+/* ---------- TOGGLE MINING ---------- */
+window.toggleMining = function () {
+    mineBarState.mining = !mineBarState.mining;
+    mineBarState.mining ? startMiningBar() : stopMiningBar();
+};
+
+/* ---------- TRANSFER TO WALLET ---------- */
+window.transferToWallet = function () {
+    if (mineBarState.displayMoney <= 0) return;
+
+    mineBarState.wallet += mineBarState.displayMoney;
+    mineBarState.atomic = 0;
+    mineBarState.displayMoney = 0;
+
+    barEl.style.width = '0%';
+    zerosEl.textContent = '0.0000000';
+    minedEl.textContent = '$0.0000000';
+};
+}
+</script>
+<script>
+/* ================= NFT SYSTEM ================= */
+
+let nftState = {
+    mining:false,
+    progress:0,
+    nfts:[],
+    listed:[],
+    auctions:[]
+};
+
+function toast(msg){
+    const t=document.createElement('div');
+    t.className='toast';
+    t.textContent=msg;
+    notifications.appendChild(t);
+    setTimeout(()=>t.remove(),4000);
+}
+
+/* NFT MINING */
+function startNFTMining(){
+    if(nftState.mining) return;
+    nftState.mining=true;
+    nftState.progress=0;
+    mineNFT();
+}
+
+function mineNFT(){
+    if(!nftState.mining) return;
+    nftState.progress+=5;
+    nftMineBar.style.width=nftState.progress+"%";
+    if(nftState.progress>=100){
+        nftState.mining=false;
+        nftMineBar.style.width="0%";
+        mintNFT();
+    }else{
+        setTimeout(mineNFT,300);
+    }
+}
+
+function mintNFT(){
+    const id="NFT-"+Math.floor(Math.random()*999999);
+    nftState.nfts.push({id,locked:false});
+    updateNFTStats();
+    toast("NFT Minted: "+id);
+}
+
+/* SELL NFT */
+function sellNFT(){
+    const name=sellNFTName.value;
+    const price=sellNFTPrice.value;
+    if(!name||!price) return toast("Invalid NFT data");
+    nftState.listed.push({name,price});
+    marketList.innerHTML+=`<li>${name} - $${price} <button onclick="buyNFT('${name}',${price})">Buy</button></li>`;
+    updateNFTStats();
+    toast("NFT Listed for Sale");
+}
+
+/* BUY NFT */
+function buyNFT(name,price){
+    tradeHistory.innerHTML+=`<li>Bought ${name} for $${price}</li>`;
+    toast("NFT Purchased");
+}
+
+/* TRADE NFT */
+function tradeNFT(){
+    const nft=tradeNFTName.value;
+    const want=tradeFor.value;
+    if(!nft||!want) return toast("Invalid trade");
+    tradeHistory.innerHTML+=`<li>Trade Placed: ${nft} ↔ ${want}</li>`;
+    toast("Trade Offer Created");
+}
+
+/* AUCTION NFT */
+function auctionNFT(){
+    const name=auctionNFTName.value;
+    const price=auctionPrice.value;
+    if(!name||!price) return toast("Invalid auction");
+    nftState.auctions.push({name,price});
+    tradeHistory.innerHTML+=`<li>Auction Started: ${name} ($${price})</li>`;
+    updateNFTStats();
+    toast("Auction Live");
+}
+
+/* STATS */
+function updateNFTStats(){
+    nftCount.textContent=nftState.nfts.length;
+    listedCount.textContent=nftState.listed.length;
+    auctionCount.textContent=nftState.auctions.length;
+}
+</script>
+<script>
+let wallet=null;
+
+async function connectWallet(){
+    if(!window.ethereum) return toast("MetaMask not detected");
+    const accs=await ethereum.request({method:'eth_requestAccounts'});
+    wallet=accs[0];
+    walletAddr.innerText="Connected: "+wallet.slice(0,6)+"..."+wallet.slice(-4);
+    toast("Wallet Connected");
+}
+</script>
+<script>
+function createNFT(){
+    if(!wallet) return toast("Connect wallet first");
+    const name=nftTitle.value;
+    if(!name) return toast("NFT name required");
+    const id="NFT-"+Date.now();
+    nftState.nfts.push({
+        id,name,
+        owner:wallet,
+        staked:false
+    });
+    updateNFTStats();
+    toast("NFT Minted with Metadata");
+}
+</script>
+<script>
+function auctionNFT(){
+    const name=auctionNFTName.value;
+    const price=auctionPrice.value;
+    const end=Date.now()+60000; // 1 min
+    nftState.auctions.push({name,price,end});
+    renderAuctions();
+    updateNFTStats();
+    toast("Auction Started");
+}
+
+
+
+setInterval(renderAuctions,1000);
+</script>
+<script>
+let nftRewards=0;
+
+function stakeNFT(){
+    const name=stakeNFTName.value;
+    const nft=nftState.nfts.find(n=>n.name===name);
+    if(!nft) return toast("NFT not found");
+    nft.staked=true;
+    toast("NFT Staked");
+}
+
+setInterval(()=>{
+    nftState.nfts.forEach(n=>{
+        if(n.staked) nftRewards+=0.01;
+    });
+},5000);
+</script>
+<script>
+const ADMIN_WALLET="0xADMIN";
+
+function renderAdmin(){
+    if(wallet!==ADMIN_WALLET) return;
+    adminNFTs.innerHTML="";
+    nftState.nfts.forEach(n=>{
+        adminNFTs.innerHTML+=`
+        <li>${n.id}
+            <button onclick="burnNFT('${n.id}')">Burn</button>
+        </li>`;
+    });
+}
+
+function burnNFT(id){
+    nftState.nfts=nftState.nfts.filter(n=>n.id!==id);
+    updateNFTStats();
+    renderAdmin();
+    toast("NFT Burned");
+}
+</script>
+<script>
+const API="http://localhost:3000/api";
+let authToken=null;
+
+function toggleRegister(){
+    registerForm.style.display =
+        registerForm.style.display==="none" ? "block" : "none";
+}
+
+/* AUTH */
+async function login(){
+    const res=await fetch(`${API}/login`,{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+            email:email.value,
+            password:password.value
+        })
+    });
+    const data=await res.json();
+    if(!data.token) return toast(data.error);
+    authToken=data.token;
+    toast("Signed in");
+}
+
+async function register(){
+    const res=await fetch(`${API}/register`,{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+            email:email.value,
+            password:password.value,
+            fullName:fullName.value,
+            username:username.value,
+            phone:phone.value,
+            country:country.value,
+            wallet:wallet.value
+        })
+    });
+    const data=await res.json();
+    toast(data.message || data.error);
+}
+
+/* PROFILE */
+async function updateProfile(){
+    await fetch(`${API}/profile`,{
+        method:"PUT",
+        headers:{
+            'Content-Type':'application/json',
+            'Authorization':authToken
+        },
+        body:JSON.stringify({
+            fullName:profileName.value,
+            username:profileUsername.value,
+            phone:profilePhone.value,
+            country:profileCountry.value
+        })
+    });
+    toast("Profile Updated");
+}
+
+/* SECURITY */
+async function changePassword(){
+    await fetch(`${API}/password`,{
+        method:"PUT",
+        headers:{
+            'Content-Type':'application/json',
+            'Authorization':authToken
+        },
+        body:JSON.stringify({
+            old:oldPass.value,
+            new:newPass.value
+        })
+    });
+    toast("Password Changed");
+}
+
+/* PREFS */
+async function savePreferences(){
+    await fetch(`${API}/preferences`,{
+        method:"PUT",
+        headers:{
+            'Content-Type':'application/json',
+            'Authorization':authToken
+        },
+        body:JSON.stringify({
+            emailAlerts:emailAlerts.checked,
+            tradeAlerts:tradeAlerts.checked
+        })
+    });
+    toast("Preferences Saved");
+}
+</script>
+<script>
+/* =====================================================
+   AI SUBSCRIPTION EXTENSION PACK (1–5)
+   ===================================================== */
+
+/* ---------- STORAGE KEYS ---------- */
+const AI_SUB_DATA_KEY = 'AI_SUB_DATA';
+
+/* ---------- DEFAULT STATE ---------- */
+if (!localStorage.getItem(AI_SUB_DATA_KEY)) {
+    localStorage.setItem(AI_SUB_DATA_KEY, JSON.stringify({
+        active: false,
+        plan: null,
+        expires: null,
+        trialUsed: false,
+        stats: {
+            trades: 0,
+            wins: 0,
+            losses: 0,
+            pnl: 0
+        }
+    }));
+}
+
+/* ---------- HELPERS ---------- */
+function getAISubData(){
+    return JSON.parse(localStorage.getItem(AI_SUB_DATA_KEY));
+}
+
+function setAISubData(data){
+    localStorage.setItem(AI_SUB_DATA_KEY, JSON.stringify(data));
+}
+
+function aiSubActive(){
+    const d = getAISubData();
+    return d.active && (!d.expires || Date.now() < d.expires);
+}
+
+/* =====================================================
+   1️⃣ SUBSCRIPTION PLANS
+   ===================================================== */
+
+const AI_PLANS = {
+    basic: { price: 200, days: 7, mode: 'assist' },
+    pro:   { price: 350, days: 14, mode: 'auto' },
+    gold:  { price: 500, days: 30, mode: 'pro' }
+};
+
+function buyAIPlan(plan){
+    const cfg = AI_PLANS[plan];
+    if(!cfg) return;
+
+    let paid = false;
+
+    if(state.wallet >= cfg.price){
+        state.wallet -= cfg.price; paid = true;
+    } else if(state.trading >= cfg.price){
+        state.trading -= cfg.price; paid = true;
+    } else if(state.bank >= cfg.price){
+        state.bank -= cfg.price; paid = true;
+    }
+
+    if(!paid) return toast('❌ Insufficient funds for AI plan');
+
+    const expires = Date.now() + cfg.days * 86400000;
+
+    setAISubData({
+        active:true,
+        plan,
+        expires,
+        trialUsed:true,
+        stats:getAISubData().stats
+    });
+
+    AI_MODE = 'off';
+    AI_BOT_ACTIVE = false;
+
+    toast(`🤖 AI ${plan.toUpperCase()} activated (${cfg.days} days)`);
+    update();
+}
+
+/* =====================================================
+   2️⃣ AI ACCESS LOCK (HARD)
+   ===================================================== */
+
+const _toggleAIBot = window.toggleAIBot;
+window.toggleAIBot = function(){
+    if(!aiSubActive()){
+        toast('🔒 Subscribe to AI Trading first');
+        return;
+    }
+    _toggleAIBot();
+};
+
+const _setAIMode = window.setAIMode;
+window.setAIMode = function(mode){
+    if(!aiSubActive()){
+        toast('🔒 AI mode locked');
+        return;
+    }
+    _setAIMode(mode);
+};
+
+/* =====================================================
+   3️⃣ AI PERFORMANCE TRACKING
+   ===================================================== */
+
+function aiRecordResult(pnl){
+    const d = getAISubData();
+    if(!d.active) return;
+
+    d.stats.trades++;
+    d.stats.pnl += pnl;
+    pnl >= 0 ? d.stats.wins++ : d.stats.losses++;
+
+    setAISubData(d);
+}
+
+const _closeTradeAI_WRAP = closeTrade;
+closeTrade = function(auto=false){
+    const p = state.positions[0];
+    if(p && aiSubActive()) aiRecordResult(p.pnl);
+    _closeTradeAI_WRAP(auto);
+};
+
+/* =====================================================
+   4️⃣ AI PERFORMANCE DASHBOARD (UI SAFE)
+   ===================================================== */
+
+function renderAIDashboard(){
+    const d = getAISubData();
+    if(!d.active) return toast('AI not active');
+
+    alert(
+`🤖 AI DASHBOARD
+--------------------
+Plan: ${d.plan.toUpperCase()}
+Trades: ${d.stats.trades}
+Wins: ${d.stats.wins}
+Losses: ${d.stats.losses}
+PNL: $${d.stats.pnl.toFixed(2)}
+Expires: ${new Date(d.expires).toLocaleDateString()}`
+    );
+}
+
+/* =====================================================
+   5️⃣ AI TRIAL MODE (NO REAL TRADES)
+   ===================================================== */
+
+function startAITrial(){
+    const d = getAISubData();
+    if(d.trialUsed) return toast('Trial already used');
+
+    d.trialUsed = true;
+    d.active = true;
+    d.plan = 'trial';
+    d.expires = Date.now() + 10 * 60000; // 10 minutes
+
+    setAISubData(d);
+
+    toast('🤖 AI Trial Enabled (signals only)');
+}
+
+const _aiTrade_REAL = aiTrade;
+window.aiTrade = function(){
+    const d = getAISubData();
+    if(!d.active) return;
+    if(d.plan === 'trial'){
+        const s = aiPredict();
+        if(s) toast(`🤖 Trial Signal: ${s.toUpperCase()}`);
+        return;
+    }
+    _aiTrade_REAL();
+};
+
+/* =====================================================
+   AUTO EXPIRY CHECK
+   ===================================================== */
+
+setInterval(()=>{
+    const d = getAISubData();
+    if(d.active && d.expires && Date.now() > d.expires){
+        d.active = false;
+        d.plan = null;
+        setAISubData(d);
+        AI_BOT_ACTIVE = false;
+        AI_MODE = 'off';
+        toast('⏳ AI Subscription Expired');
+    }
+}, 5000);
+
+</script>
+<script>
+/* =====================================================
+   MINING SUBSCRIPTION SYSTEM
+   ===================================================== */
+
+const MINING_SUB_KEY = 'MINING_SUB_DATA';
+
+/* ---------- INIT ---------- */
+if(!localStorage.getItem(MINING_SUB_KEY)){
+    localStorage.setItem(MINING_SUB_KEY, JSON.stringify({
+        active:false,
+        plan:null,
+        expires:null,
+        trialUsed:false,
+        boost:1
+    }));
+}
+
+/* ---------- HELPERS ---------- */
+function getMiningSub(){
+    return JSON.parse(localStorage.getItem(MINING_SUB_KEY));
+}
+function setMiningSub(d){
+    localStorage.setItem(MINING_SUB_KEY, JSON.stringify(d));
+}
+function miningSubActive(){
+    const d = getMiningSub();
+    return d.active && (!d.expires || Date.now() < d.expires);
+}
+
+/* =====================================================
+   1️⃣ MINING PLANS
+   ===================================================== */
+
+const MINING_PLANS = {
+    basic: { price: 100, days: 7, boost: 1.5 },
+    pro:   { price: 250, days: 14, boost: 2.5 },
+    ultra: { price: 400, days: 30, boost: 4 }
+};
+
+function buyMiningPlan(plan){
+    const cfg = MINING_PLANS[plan];
+    if(!cfg) return;
+
+    let paid = false;
+
+    if(state.wallet >= cfg.price){
+        state.wallet -= cfg.price; paid = true;
+    } else if(state.trading >= cfg.price){
+        state.trading -= cfg.price; paid = true;
+    } else if(state.bank >= cfg.price){
+        state.bank -= cfg.price; paid = true;
+    }
+
+    if(!paid) return toast('❌ Insufficient funds');
+
+    const d = getMiningSub();
+    d.active = true;
+    d.plan = plan;
+    d.boost = cfg.boost;
+    d.expires = Date.now() + cfg.days * 86400000;
+    d.trialUsed = true;
+
+    setMiningSub(d);
+    updateMiningUI();
+
+    toast(`⛏️ Mining ${plan.toUpperCase()} activated`);
+}
+
+
+/* =========================
+   LIVE MARKET ENGINE
+========================= */
+
+const market = {
+    BTC: { price: 68000, rewardPerHash: 0.000000001 },
+    ETH: { price: 3600, rewardPerHash: 0.00000002 },
+    DOGE:{ price: 0.08, rewardPerHash: 0.05 },
+    BNB: { price: 420, rewardPerHash: 0.000003 },
+    LTC: { price: 72, rewardPerHash: 0.00001 }
+};
+
+state.miningCoin = 'BTC';
+
+/* 🔹 Fetch REAL prices (CoinGecko – free, no key) */
+async function updateMarketPrices(){
+    try{
+        const res = await fetch(
+          'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,dogecoin,binancecoin,litecoin&vs_currencies=usd'
+        );
+        const data = await res.json();
+
+        market.BTC.price = data.bitcoin.usd;
+        market.ETH.price = data.ethereum.usd;
+        market.DOGE.price = data.dogecoin.usd;
+        market.BNB.price = data.binancecoin.usd;
+        market.LTC.price = data.litecoin.usd;
+    }catch(e){
+        console.warn('Price feed offline — using last known prices');
+    }
+}
+
+setInterval(updateMarketPrices, 15000);
+updateMarketPrices();
+
+/* =========================
+   MINING ENGINE
+========================= */
+
+function changeMiningCoin(){
+    state.miningCoin = $('mineCoin').value;
+    toast(`Now mining ${state.miningCoin}`);
+}
+
+function toggleMining(){
+    state.mining = !state.mining;
+    toast(state.mining ? '⛏️ Mining started' : '⛔ Mining stopped');
+}
+
+setInterval(()=>{
+    if(!state.mining) return;
+
+    const coin = market[state.miningCoin];
+    const minedCoin =
+        state.hashrate * coin.rewardPerHash;
+
+    const minedUSD =
+        minedCoin * coin.price;
+
+    state.mined += minedUSD;
+    state.xp += 1;
+
+    // Visuals
+    $('mineBar').style.width =
+        Math.min(100, (state.mined % 1) * 100) + '%';
+
+    $('miningZeros').textContent =
+        minedCoin.toFixed(8) + ' ' + state.miningCoin;
+
+    update();
+}, 1000);
+
+
+/* =====================================================
+   2️⃣ HARD LOCK MINING
+   ===================================================== */
+
+const _toggleMining_REAL = toggleMining;
+window.toggleMining = function(){
+    if(!miningSubActive()){
+        toast('🔒 Mining subscription required');
+        return;
+    }
+    _toggleMining_REAL();
+};
+
+/* =====================================================
+   3️⃣ HASHRATE BOOST HOOK
+   ===================================================== */
+
+const _getHashrate_REAL = window.getHashrate || function(){ return 10; };
+
+window.getHashrate = function(){
+    const d = getMiningSub();
+    return _getHashrate_REAL() * (d.active ? d.boost : 1);
+};
+
+/* =====================================================
+   4️⃣ TRIAL MODE
+   ===================================================== */
+
+function startMiningTrial(){
+    const d = getMiningSub();
+    if(d.trialUsed) return toast('Trial already used');
+
+    d.active = true;
+    d.plan = 'trial';
+    d.boost = 1.2;
+    d.expires = Date.now() + 10 * 60000; // 10 min
+    d.trialUsed = true;
+
+    setMiningSub(d);
+    updateMiningUI();
+    toast('🧪 Mining Trial Started');
+}
+
+/* =====================================================
+   5️⃣ AUTO EXPIRY
+   ===================================================== */
+
+setInterval(()=>{
+    const d = getMiningSub();
+    if(d.active && d.expires && Date.now() > d.expires){
+        d.active = false;
+        d.plan = null;
+        d.boost = 1;
+        setMiningSub(d);
+        toast('⏳ Mining subscription expired');
+        updateMiningUI();
+    }
+}, 5000);
+
+/* =====================================================
+   UI SYNC
+   ===================================================== */
+
+function updateMiningUI(){
+    const d = getMiningSub();
+    const h = document.getElementById('hashrate');
+    if(!h) return;
+
+    const base = _getHashrate_REAL();
+    h.textContent = `${(base * (d.active ? d.boost : 1)).toFixed(1)} H/s`;
+}
+
+updateMiningUI();
+</script>
+<script>
+/* ================= I.V SHARED WALLET ENGINE ================= */
+
+const IVWallet = {
+init(){
+if(!localStorage.getItem('IV_USER')){
+localStorage.setItem('IV_USER', 'IV-' + Math.random().toString(36).slice(2,10));
+localStorage.setItem('IV_WALLET_BALANCE', '1000');
+localStorage.setItem('IV_MINE_BALANCE', '0');
+localStorage.setItem('IV_TRANSACTIONS', JSON.stringify([]));
+}
+},
+
+get user(){
+return localStorage.getItem('IV_USER');
+},
+
+wallet(){
+return Number(localStorage.getItem('IV_WALLET_BALANCE'));
+},
+
+mine(){
+return Number(localStorage.getItem('IV_MINE_BALANCE'));
+},
+
+setWallet(v){
+localStorage.setItem('IV_WALLET_BALANCE', v);
+},
+
+setMine(v){
+localStorage.setItem('IV_MINE_BALANCE', v);
+},
+
+tx(type, amount){
+const txs = JSON.parse(localStorage.getItem('IV_TRANSACTIONS'));
+txs.unshift({
+type,
+amount,
+time: new Date().toLocaleString()
+});
+localStorage.setItem('IV_TRANSACTIONS', JSON.stringify(txs));
+}
+};
+
+IVWallet.init();
+</script>
+
+
+</body>
+</html>
